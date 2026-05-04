@@ -1,19 +1,30 @@
 /**
  * Tests for CoupleInfoForm component
- * Focus: Auto-save functionality (Task 17)
+ * Focus: Form validation, photo upload, social media URLs, and auto-save (Tasks 17 & 18)
  * 
  * Requirements Coverage:
+ * - 3.1: Couple name input fields (mempelai1Name, mempelai2Name)
+ * - 3.2: Required field validation for couple names
+ * - 3.3: Photo upload functionality
+ * - 3.4: Photo validation (type and size)
+ * - 3.5: Photo preview display
+ * - 3.6: Social media URL input fields
+ * - 3.7: Social media URL format validation
  * - 18.1: Save changes to database when user clicks save button
  * - 18.2: Validate all form inputs before saving
  * - 18.3: Display error messages on validation failure
  * - 18.4: Display visual feedback during save operation
  * - 18.5: Display success message after successful save
+ * - 19.1: Accept only JPEG, PNG, WebP image types
+ * - 19.2: Enforce 2MB maximum file size
+ * - 19.3: Display error for invalid file types
+ * - 19.4: Display error for oversized files
  * - 20.5: Display error message and retain unsaved changes on failure
  * - 20.6: Auto-save functionality every 30 seconds for text inputs
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, waitFor, fireEvent } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import CoupleInfoForm from './CoupleInfoForm'
 import type { Invitation } from '@/lib/types'
@@ -37,7 +48,10 @@ vi.mock('@/lib/services/storage.service', () => ({
 
 // Mock Next.js Image component
 vi.mock('next/image', () => ({
-  default: vi.fn((props) => null),
+  default: vi.fn((props) => {
+    // eslint-disable-next-line jsx-a11y/alt-text, @next/next/no-img-element
+    return <img {...props} />
+  }),
 }))
 
 const mockInvitation: Invitation = {
@@ -103,21 +117,25 @@ describe('CoupleInfoForm - Auto-save Functionality', () => {
       fireEvent.change(input, { target: { value: 'John Updated' } })
 
       // Fast-forward time by 29 seconds - should not save yet
-      vi.advanceTimersByTime(29000)
+      act(() => {
+        vi.advanceTimersByTime(29000)
+      })
       expect(mockUpdate).not.toHaveBeenCalled()
 
       // Fast-forward by 1 more second (total 30 seconds) - should trigger auto-save
-      vi.advanceTimersByTime(1000)
-
-      await waitFor(() => {
-        expect(mockUpdate).toHaveBeenCalledWith(
-          'test-invitation-id',
-          expect.objectContaining({
-            mempelai1Name: 'John Updated',
-            mempelai2Name: 'Jane Smith',
-          })
-        )
+      await act(async () => {
+        vi.advanceTimersByTime(1000)
+        // Allow promises to resolve
+        await Promise.resolve()
       })
+
+      expect(mockUpdate).toHaveBeenCalledWith(
+        'test-invitation-id',
+        expect.objectContaining({
+          mempelai1Name: 'John Updated',
+          mempelai2Name: 'Jane Smith',
+        })
+      )
     })
 
     it('should not trigger auto-save if form is not dirty', async () => {
@@ -127,11 +145,12 @@ describe('CoupleInfoForm - Auto-save Functionality', () => {
       render(<CoupleInfoForm invitation={mockInvitation} />)
 
       // Fast-forward time by 30 seconds without making changes
-      vi.advanceTimersByTime(30000)
-
-      await waitFor(() => {
-        expect(mockUpdate).not.toHaveBeenCalled()
+      await act(async () => {
+        vi.advanceTimersByTime(30000)
+        await Promise.resolve()
       })
+
+      expect(mockUpdate).not.toHaveBeenCalled()
     })
 
     it('should reset auto-save timer when form changes again', async () => {
@@ -145,21 +164,26 @@ describe('CoupleInfoForm - Auto-save Functionality', () => {
       
       // First change
       fireEvent.change(input, { target: { value: 'John Updated' } })
-      vi.advanceTimersByTime(20000) // 20 seconds
+      act(() => {
+        vi.advanceTimersByTime(20000) // 20 seconds
+      })
 
       // Second change - should reset timer
       fireEvent.change(input, { target: { value: 'John Updated Again' } })
-      vi.advanceTimersByTime(20000) // Another 20 seconds (total 40 from first change)
+      act(() => {
+        vi.advanceTimersByTime(20000) // Another 20 seconds (total 40 from first change)
+      })
 
       // Should not have saved yet because timer was reset
       expect(mockUpdate).not.toHaveBeenCalled()
 
       // Advance 10 more seconds (30 from second change)
-      vi.advanceTimersByTime(10000)
-
-      await waitFor(() => {
-        expect(mockUpdate).toHaveBeenCalledTimes(1)
+      await act(async () => {
+        vi.advanceTimersByTime(10000)
+        await Promise.resolve()
       })
+
+      expect(mockUpdate).toHaveBeenCalledTimes(1)
     })
   })
 
@@ -176,11 +200,12 @@ describe('CoupleInfoForm - Auto-save Functionality', () => {
       const input = screen.getByLabelText(/Nama Mempelai 1/i)
       fireEvent.change(input, { target: { value: 'John Updated' } })
 
-      vi.advanceTimersByTime(30000)
-
-      await waitFor(() => {
-        expect(screen.getByText(/Menyimpan otomatis\.\.\./i)).toBeInTheDocument()
+      await act(async () => {
+        vi.advanceTimersByTime(30000)
+        await Promise.resolve()
       })
+
+      expect(screen.getByText(/Menyimpan otomatis\.\.\./i)).toBeInTheDocument()
     })
 
     it('should display "Tersimpan otomatis" after successful auto-save', async () => {
@@ -193,12 +218,13 @@ describe('CoupleInfoForm - Auto-save Functionality', () => {
       const input = screen.getByLabelText(/Nama Mempelai 1/i)
       fireEvent.change(input, { target: { value: 'John Updated' } })
 
-      vi.advanceTimersByTime(30000)
-
-      await waitFor(() => {
-        expect(screen.getByText(/Tersimpan otomatis/i)).toBeInTheDocument()
+      await act(async () => {
+        vi.advanceTimersByTime(30000)
+        await vi.runAllTimersAsync()
       })
-    })
+
+      expect(screen.getByText(/Tersimpan otomatis/i)).toBeInTheDocument()
+    }, 10000)
 
     it('should display spinner during manual save', async () => {
       const { invitationService } = await import('@/lib/services/invitation.service')
@@ -253,7 +279,10 @@ describe('CoupleInfoForm - Auto-save Functionality', () => {
       const input = screen.getByLabelText(/Nama Mempelai 1/i)
       fireEvent.change(input, { target: { value: 'John Updated' } })
 
-      vi.advanceTimersByTime(30000)
+      await act(async () => {
+        vi.advanceTimersByTime(30000)
+        await Promise.resolve()
+      })
 
       await waitFor(() => {
         expect(screen.getByText(/Penyimpanan otomatis gagal/i)).toBeInTheDocument()
@@ -386,12 +415,13 @@ describe('CoupleInfoForm - Auto-save Functionality', () => {
       fireEvent.change(fileInput, { target: { files: [file] } })
 
       // Wait for auto-save timer
-      vi.advanceTimersByTime(30000)
-
-      await waitFor(() => {
-        // Should not have called update because photo changes require manual save
-        expect(mockUpdate).not.toHaveBeenCalled()
+      await act(async () => {
+        vi.advanceTimersByTime(30000)
+        await Promise.resolve()
       })
+
+      // Should not have called update because photo changes require manual save
+      expect(mockUpdate).not.toHaveBeenCalled()
     })
 
     it('should only save photo on manual save', async () => {
@@ -442,14 +472,19 @@ describe('CoupleInfoForm - Auto-save Functionality', () => {
       const input = screen.getByLabelText(/Nama Mempelai 1/i)
       fireEvent.change(input, { target: { value: 'John Updated' } })
 
-      vi.advanceTimersByTime(30000)
+      await act(async () => {
+        vi.advanceTimersByTime(30000)
+        await Promise.resolve()
+      })
 
       await waitFor(() => {
         expect(screen.getByText(/Tersimpan otomatis/i)).toBeInTheDocument()
       })
 
       // Fast-forward 3 seconds
-      vi.advanceTimersByTime(3000)
+      await act(async () => {
+        vi.advanceTimersByTime(3000)
+      })
 
       await waitFor(() => {
         expect(screen.queryByText(/Tersimpan otomatis/i)).not.toBeInTheDocument()
@@ -469,17 +504,691 @@ describe('CoupleInfoForm - Auto-save Functionality', () => {
       const input = screen.getByLabelText(/Nama Mempelai 1/i)
       fireEvent.change(input, { target: { value: 'John Updated' } })
 
-      vi.advanceTimersByTime(30000)
+      await act(async () => {
+        vi.advanceTimersByTime(30000)
+        await Promise.resolve()
+      })
 
       await waitFor(() => {
         expect(screen.getByText(/Test error/i)).toBeInTheDocument()
       })
 
       // Fast-forward 5 seconds
-      vi.advanceTimersByTime(5000)
+      await act(async () => {
+        vi.advanceTimersByTime(5000)
+      })
 
       await waitFor(() => {
         expect(screen.queryByText(/Test error/i)).not.toBeInTheDocument()
+      })
+    })
+  })
+})
+
+describe('CoupleInfoForm - Form Validation (Task 18)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  describe('Requirement 3.1 & 3.2: Required field validation', () => {
+    it('should display error when mempelai1Name is empty', async () => {
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const input = screen.getByLabelText(/Nama Mempelai 1/i)
+      fireEvent.change(input, { target: { value: '' } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        expect(screen.getByText(/Nama Mempelai 1 wajib diisi/i)).toBeInTheDocument()
+      })
+    })
+
+    it('should display error when mempelai2Name is empty', async () => {
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const input = screen.getByLabelText(/Nama Mempelai 2/i)
+      fireEvent.change(input, { target: { value: '' } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        expect(screen.getByText(/Nama Mempelai 2 wajib diisi/i)).toBeInTheDocument()
+      })
+    })
+
+    it('should accept valid couple names', async () => {
+      const { invitationService } = await import('@/lib/services/invitation.service')
+      const mockUpdate = vi.mocked(invitationService.updateInvitation)
+      mockUpdate.mockResolvedValue({ data: mockInvitation, error: null })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const input1 = screen.getByLabelText(/Nama Mempelai 1/i)
+      const input2 = screen.getByLabelText(/Nama Mempelai 2/i)
+      
+      fireEvent.change(input1, { target: { value: 'Budi Santoso' } })
+      fireEvent.change(input2, { target: { value: 'Ani Rahayu' } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        expect(mockUpdate).toHaveBeenCalledWith(
+          'test-invitation-id',
+          expect.objectContaining({
+            mempelai1Name: 'Budi Santoso',
+            mempelai2Name: 'Ani Rahayu',
+          })
+        )
+      })
+    })
+
+    it('should allow subtitle to be optional', async () => {
+      const { invitationService } = await import('@/lib/services/invitation.service')
+      const mockUpdate = vi.mocked(invitationService.updateInvitation)
+      mockUpdate.mockResolvedValue({ data: mockInvitation, error: null })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const input1 = screen.getByLabelText(/Nama Mempelai 1/i)
+      fireEvent.change(input1, { target: { value: 'Updated Name' } })
+
+      const subtitleInput = screen.getByLabelText(/Subtitle/i)
+      fireEvent.change(subtitleInput, { target: { value: '' } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        expect(mockUpdate).toHaveBeenCalledWith(
+          'test-invitation-id',
+          expect.objectContaining({
+            subtitle: null,
+          })
+        )
+      })
+    })
+
+    it('should trim whitespace from required fields', async () => {
+      const { invitationService } = await import('@/lib/services/invitation.service')
+      const mockUpdate = vi.mocked(invitationService.updateInvitation)
+      mockUpdate.mockResolvedValue({ data: mockInvitation, error: null })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const input1 = screen.getByLabelText(/Nama Mempelai 1/i)
+      fireEvent.change(input1, { target: { value: '  Budi Santoso  ' } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        expect(mockUpdate).toHaveBeenCalledWith(
+          'test-invitation-id',
+          expect.objectContaining({
+            mempelai1Name: 'Budi Santoso',
+          })
+        )
+      })
+    })
+  })
+
+  describe('Requirement 3.3, 3.4, 3.5: Photo upload validation', () => {
+    it('should accept valid JPEG image (Req 19.1)', async () => {
+      const { storageService } = await import('@/lib/services/storage.service')
+      const mockValidate = vi.mocked(storageService.validateImage)
+      mockValidate.mockReturnValue({ valid: true })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const fileInput = screen.getByLabelText(/Pilih foto pasangan/i)
+      const file = new File(['photo'], 'couple.jpg', { type: 'image/jpeg' })
+      
+      fireEvent.change(fileInput, { target: { files: [file] } })
+
+      await waitFor(() => {
+        expect(mockValidate).toHaveBeenCalledWith(file)
+        expect(screen.getByText(/couple\.jpg/i)).toBeInTheDocument()
+      })
+    })
+
+    it('should accept valid PNG image (Req 19.1)', async () => {
+      const { storageService } = await import('@/lib/services/storage.service')
+      const mockValidate = vi.mocked(storageService.validateImage)
+      mockValidate.mockReturnValue({ valid: true })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const fileInput = screen.getByLabelText(/Pilih foto pasangan/i)
+      const file = new File(['photo'], 'couple.png', { type: 'image/png' })
+      
+      fireEvent.change(fileInput, { target: { files: [file] } })
+
+      await waitFor(() => {
+        expect(mockValidate).toHaveBeenCalledWith(file)
+        expect(screen.getByText(/couple\.png/i)).toBeInTheDocument()
+      })
+    })
+
+    it('should accept valid WebP image (Req 19.1)', async () => {
+      const { storageService } = await import('@/lib/services/storage.service')
+      const mockValidate = vi.mocked(storageService.validateImage)
+      mockValidate.mockReturnValue({ valid: true })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const fileInput = screen.getByLabelText(/Pilih foto pasangan/i)
+      const file = new File(['photo'], 'couple.webp', { type: 'image/webp' })
+      
+      fireEvent.change(fileInput, { target: { files: [file] } })
+
+      await waitFor(() => {
+        expect(mockValidate).toHaveBeenCalledWith(file)
+        expect(screen.getByText(/couple\.webp/i)).toBeInTheDocument()
+      })
+    })
+
+    it('should reject invalid file type (Req 19.1, 19.3)', async () => {
+      const { storageService } = await import('@/lib/services/storage.service')
+      const mockValidate = vi.mocked(storageService.validateImage)
+      mockValidate.mockReturnValue({ 
+        valid: false, 
+        error: 'Invalid file type "image/gif". Only JPEG, PNG, and WebP images are accepted.' 
+      })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const fileInput = screen.getByLabelText(/Pilih foto pasangan/i)
+      const file = new File(['photo'], 'couple.gif', { type: 'image/gif' })
+      
+      fireEvent.change(fileInput, { target: { files: [file] } })
+
+      await waitFor(() => {
+        expect(screen.getByText(/Invalid file type "image\/gif"/i)).toBeInTheDocument()
+      })
+    })
+
+    it('should reject file exceeding 2MB size limit (Req 19.2, 19.4)', async () => {
+      const { storageService } = await import('@/lib/services/storage.service')
+      const mockValidate = vi.mocked(storageService.validateImage)
+      mockValidate.mockReturnValue({ 
+        valid: false, 
+        error: 'File size 3.50 MB exceeds the 2 MB limit.' 
+      })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const fileInput = screen.getByLabelText(/Pilih foto pasangan/i)
+      // Create a file larger than 2MB
+      const largeFile = new File([new ArrayBuffer(3.5 * 1024 * 1024)], 'large.jpg', { type: 'image/jpeg' })
+      
+      fireEvent.change(fileInput, { target: { files: [largeFile] } })
+
+      await waitFor(() => {
+        expect(screen.getByText(/exceeds the 2 MB limit/i)).toBeInTheDocument()
+      })
+    })
+
+    it('should display photo preview after valid upload (Req 3.5)', async () => {
+      const { storageService } = await import('@/lib/services/storage.service')
+      const mockValidate = vi.mocked(storageService.validateImage)
+      mockValidate.mockReturnValue({ valid: true })
+
+      // Mock URL.createObjectURL
+      global.URL.createObjectURL = vi.fn(() => 'blob:http://localhost/test-preview')
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const fileInput = screen.getByLabelText(/Pilih foto pasangan/i)
+      const file = new File(['photo'], 'couple.jpg', { type: 'image/jpeg' })
+      
+      fireEvent.change(fileInput, { target: { files: [file] } })
+
+      await waitFor(() => {
+        const previewImage = screen.getByAltText(/Foto pasangan/i)
+        expect(previewImage).toBeInTheDocument()
+        expect(previewImage).toHaveAttribute('src', expect.stringContaining('blob:'))
+      })
+    })
+
+    it('should upload photo on manual save', async () => {
+      const { invitationService } = await import('@/lib/services/invitation.service')
+      const { storageService } = await import('@/lib/services/storage.service')
+      const mockUpdate = vi.mocked(invitationService.updateInvitation)
+      const mockValidate = vi.mocked(storageService.validateImage)
+      const mockUpload = vi.mocked(storageService.uploadImage)
+      
+      mockValidate.mockReturnValue({ valid: true })
+      mockUpload.mockResolvedValue({ 
+        data: 'https://example.com/couple-photo.jpg', 
+        error: null 
+      })
+      mockUpdate.mockResolvedValue({ data: mockInvitation, error: null })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const fileInput = screen.getByLabelText(/Pilih foto pasangan/i)
+      const file = new File(['photo'], 'couple.jpg', { type: 'image/jpeg' })
+      fireEvent.change(fileInput, { target: { files: [file] } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        expect(mockUpload).toHaveBeenCalledWith(
+          file,
+          'couple-photos',
+          'test-user-id',
+          'test-invitation-id'
+        )
+        expect(mockUpdate).toHaveBeenCalledWith(
+          'test-invitation-id',
+          expect.objectContaining({
+            couplePhotoUrl: 'https://example.com/couple-photo.jpg',
+          })
+        )
+      })
+    })
+
+    it('should display error when photo upload fails', async () => {
+      const { storageService } = await import('@/lib/services/storage.service')
+      const mockValidate = vi.mocked(storageService.validateImage)
+      const mockUpload = vi.mocked(storageService.uploadImage)
+      
+      mockValidate.mockReturnValue({ valid: true })
+      mockUpload.mockResolvedValue({ 
+        data: null, 
+        error: 'Upload failed: network error' 
+      })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const fileInput = screen.getByLabelText(/Pilih foto pasangan/i)
+      const file = new File(['photo'], 'couple.jpg', { type: 'image/jpeg' })
+      fireEvent.change(fileInput, { target: { files: [file] } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        expect(screen.getByText(/Gagal mengunggah foto/i)).toBeInTheDocument()
+        expect(screen.getByText(/network error/i)).toBeInTheDocument()
+      })
+    })
+
+    it('should show existing photo preview when invitation has photo', () => {
+      const invitationWithPhoto = {
+        ...mockInvitation,
+        couplePhotoUrl: 'https://example.com/existing-photo.jpg',
+      }
+
+      render(<CoupleInfoForm invitation={invitationWithPhoto} />)
+
+      const previewImage = screen.getByAltText(/Foto pasangan/i)
+      expect(previewImage).toBeInTheDocument()
+      expect(previewImage).toHaveAttribute('src', expect.stringContaining('existing-photo.jpg'))
+    })
+
+    it('should show placeholder when no photo is uploaded', () => {
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      expect(screen.getByText(/Belum ada foto/i)).toBeInTheDocument()
+    })
+  })
+
+  describe('Requirement 3.6 & 3.7: Social media URL validation', () => {
+    it('should accept valid Instagram URL', async () => {
+      const { invitationService } = await import('@/lib/services/invitation.service')
+      const mockUpdate = vi.mocked(invitationService.updateInvitation)
+      mockUpdate.mockResolvedValue({ data: mockInvitation, error: null })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const input = screen.getByLabelText(/Instagram/i)
+      fireEvent.change(input, { target: { value: 'https://instagram.com/username' } })
+
+      // Trigger form change to make it dirty
+      const nameInput = screen.getByLabelText(/Nama Mempelai 1/i)
+      fireEvent.change(nameInput, { target: { value: 'Updated' } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        expect(mockUpdate).toHaveBeenCalledWith(
+          'test-invitation-id',
+          expect.objectContaining({
+            socialMedia: expect.objectContaining({
+              instagram: 'https://instagram.com/username',
+            }),
+          })
+        )
+      })
+    })
+
+    it('should accept valid TikTok URL', async () => {
+      const { invitationService } = await import('@/lib/services/invitation.service')
+      const mockUpdate = vi.mocked(invitationService.updateInvitation)
+      mockUpdate.mockResolvedValue({ data: mockInvitation, error: null })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const input = screen.getByLabelText(/TikTok/i)
+      fireEvent.change(input, { target: { value: 'https://tiktok.com/@username' } })
+
+      const nameInput = screen.getByLabelText(/Nama Mempelai 1/i)
+      fireEvent.change(nameInput, { target: { value: 'Updated' } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        expect(mockUpdate).toHaveBeenCalledWith(
+          'test-invitation-id',
+          expect.objectContaining({
+            socialMedia: expect.objectContaining({
+              tiktok: 'https://tiktok.com/@username',
+            }),
+          })
+        )
+      })
+    })
+
+    it('should accept valid Facebook URL', async () => {
+      const { invitationService } = await import('@/lib/services/invitation.service')
+      const mockUpdate = vi.mocked(invitationService.updateInvitation)
+      mockUpdate.mockResolvedValue({ data: mockInvitation, error: null })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const input = screen.getByLabelText(/Facebook/i)
+      fireEvent.change(input, { target: { value: 'https://facebook.com/username' } })
+
+      const nameInput = screen.getByLabelText(/Nama Mempelai 1/i)
+      fireEvent.change(nameInput, { target: { value: 'Updated' } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        expect(mockUpdate).toHaveBeenCalledWith(
+          'test-invitation-id',
+          expect.objectContaining({
+            socialMedia: expect.objectContaining({
+              facebook: 'https://facebook.com/username',
+            }),
+          })
+        )
+      })
+    })
+
+    it('should accept valid X (Twitter) URL', async () => {
+      const { invitationService } = await import('@/lib/services/invitation.service')
+      const mockUpdate = vi.mocked(invitationService.updateInvitation)
+      mockUpdate.mockResolvedValue({ data: mockInvitation, error: null })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const input = screen.getByLabelText(/X \(Twitter\)/i)
+      fireEvent.change(input, { target: { value: 'https://x.com/username' } })
+
+      const nameInput = screen.getByLabelText(/Nama Mempelai 1/i)
+      fireEvent.change(nameInput, { target: { value: 'Updated' } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        expect(mockUpdate).toHaveBeenCalledWith(
+          'test-invitation-id',
+          expect.objectContaining({
+            socialMedia: expect.objectContaining({
+              x: 'https://x.com/username',
+            }),
+          })
+        )
+      })
+    })
+
+    it('should accept valid YouTube URL', async () => {
+      const { invitationService } = await import('@/lib/services/invitation.service')
+      const mockUpdate = vi.mocked(invitationService.updateInvitation)
+      mockUpdate.mockResolvedValue({ data: mockInvitation, error: null })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const input = screen.getByLabelText(/YouTube/i)
+      fireEvent.change(input, { target: { value: 'https://youtube.com/@channel' } })
+
+      const nameInput = screen.getByLabelText(/Nama Mempelai 1/i)
+      fireEvent.change(nameInput, { target: { value: 'Updated' } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        expect(mockUpdate).toHaveBeenCalledWith(
+          'test-invitation-id',
+          expect.objectContaining({
+            socialMedia: expect.objectContaining({
+              youtube: 'https://youtube.com/@channel',
+            }),
+          })
+        )
+      })
+    })
+
+    it('should reject invalid URL format', async () => {
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const input = screen.getByLabelText(/Instagram/i)
+      fireEvent.change(input, { target: { value: 'not-a-valid-url' } })
+
+      const nameInput = screen.getByLabelText(/Nama Mempelai 1/i)
+      fireEvent.change(nameInput, { target: { value: 'Updated' } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        expect(screen.getByText(/Masukkan URL yang valid/i)).toBeInTheDocument()
+      })
+    })
+
+    it('should allow empty social media URLs', async () => {
+      const { invitationService } = await import('@/lib/services/invitation.service')
+      const mockUpdate = vi.mocked(invitationService.updateInvitation)
+      mockUpdate.mockResolvedValue({ data: mockInvitation, error: null })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const instagramInput = screen.getByLabelText(/Instagram/i)
+      fireEvent.change(instagramInput, { target: { value: '' } })
+
+      const nameInput = screen.getByLabelText(/Nama Mempelai 1/i)
+      fireEvent.change(nameInput, { target: { value: 'Updated' } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        expect(mockUpdate).toHaveBeenCalledWith(
+          'test-invitation-id',
+          expect.objectContaining({
+            socialMedia: expect.objectContaining({
+              instagram: undefined,
+            }),
+          })
+        )
+      })
+    })
+
+    it('should trim whitespace from social media URLs', async () => {
+      const { invitationService } = await import('@/lib/services/invitation.service')
+      const mockUpdate = vi.mocked(invitationService.updateInvitation)
+      mockUpdate.mockResolvedValue({ data: mockInvitation, error: null })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const input = screen.getByLabelText(/Instagram/i)
+      fireEvent.change(input, { target: { value: '  https://instagram.com/username  ' } })
+
+      const nameInput = screen.getByLabelText(/Nama Mempelai 1/i)
+      fireEvent.change(nameInput, { target: { value: 'Updated' } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        expect(mockUpdate).toHaveBeenCalledWith(
+          'test-invitation-id',
+          expect.objectContaining({
+            socialMedia: expect.objectContaining({
+              instagram: 'https://instagram.com/username',
+            }),
+          })
+        )
+      })
+    })
+
+    it('should display all social media input fields', () => {
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      expect(screen.getByLabelText(/Instagram/i)).toBeInTheDocument()
+      expect(screen.getByLabelText(/TikTok/i)).toBeInTheDocument()
+      expect(screen.getByLabelText(/Facebook/i)).toBeInTheDocument()
+      expect(screen.getByLabelText(/X \(Twitter\)/i)).toBeInTheDocument()
+      expect(screen.getByLabelText(/YouTube/i)).toBeInTheDocument()
+    })
+
+    it('should show validation error for multiple invalid URLs', async () => {
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const instagramInput = screen.getByLabelText(/Instagram/i)
+      const tiktokInput = screen.getByLabelText(/TikTok/i)
+      
+      fireEvent.change(instagramInput, { target: { value: 'invalid-url-1' } })
+      fireEvent.change(tiktokInput, { target: { value: 'invalid-url-2' } })
+
+      const nameInput = screen.getByLabelText(/Nama Mempelai 1/i)
+      fireEvent.change(nameInput, { target: { value: 'Updated' } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        const errorMessages = screen.getAllByText(/Masukkan URL yang valid/i)
+        expect(errorMessages.length).toBeGreaterThanOrEqual(2)
+      })
+    })
+  })
+
+  describe('Form state management', () => {
+    it('should populate form with existing invitation data', () => {
+      const invitation = {
+        ...mockInvitation,
+        mempelai1Name: 'Existing Name 1',
+        mempelai2Name: 'Existing Name 2',
+        subtitle: 'Existing Subtitle',
+        socialMedia: {
+          instagram: 'https://instagram.com/existing',
+          tiktok: '',
+          facebook: '',
+          x: '',
+          youtube: '',
+        },
+      }
+
+      render(<CoupleInfoForm invitation={invitation} />)
+
+      const input1 = screen.getByLabelText(/Nama Mempelai 1/i) as HTMLInputElement
+      const input2 = screen.getByLabelText(/Nama Mempelai 2/i) as HTMLInputElement
+      const subtitleInput = screen.getByLabelText(/Subtitle/i) as HTMLInputElement
+      const instagramInput = screen.getByLabelText(/Instagram/i) as HTMLInputElement
+
+      expect(input1.value).toBe('Existing Name 1')
+      expect(input2.value).toBe('Existing Name 2')
+      expect(subtitleInput.value).toBe('Existing Subtitle')
+      expect(instagramInput.value).toBe('https://instagram.com/existing')
+    })
+
+    it('should enable save button only when form is dirty', () => {
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      expect(saveButton).toBeDisabled()
+
+      const input = screen.getByLabelText(/Nama Mempelai 1/i)
+      fireEvent.change(input, { target: { value: 'Updated Name' } })
+
+      expect(saveButton).not.toBeDisabled()
+    })
+
+    it('should enable save button when photo is selected', async () => {
+      const { storageService } = await import('@/lib/services/storage.service')
+      const mockValidate = vi.mocked(storageService.validateImage)
+      mockValidate.mockReturnValue({ valid: true })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      expect(saveButton).toBeDisabled()
+
+      const fileInput = screen.getByLabelText(/Pilih foto pasangan/i)
+      const file = new File(['photo'], 'couple.jpg', { type: 'image/jpeg' })
+      fireEvent.change(fileInput, { target: { files: [file] } })
+
+      await waitFor(() => {
+        expect(saveButton).not.toBeDisabled()
+      })
+    })
+  })
+
+  describe('Accessibility', () => {
+    it('should have proper ARIA labels for required fields', () => {
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const input1 = screen.getByLabelText(/Nama Mempelai 1/i)
+      const input2 = screen.getByLabelText(/Nama Mempelai 2/i)
+
+      expect(input1).toHaveAttribute('aria-required', 'true')
+      expect(input2).toHaveAttribute('aria-required', 'true')
+    })
+
+    it('should associate error messages with inputs using aria-describedby', async () => {
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const input = screen.getByLabelText(/Nama Mempelai 1/i)
+      fireEvent.change(input, { target: { value: '' } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        expect(input).toHaveAttribute('aria-describedby', 'mempelai1Name-error')
+        expect(screen.getByRole('alert')).toBeInTheDocument()
+      })
+    })
+
+    it('should have proper role and aria-live for status messages', async () => {
+      const { invitationService } = await import('@/lib/services/invitation.service')
+      const mockUpdate = vi.mocked(invitationService.updateInvitation)
+      mockUpdate.mockResolvedValue({ data: mockInvitation, error: null })
+
+      render(<CoupleInfoForm invitation={mockInvitation} />)
+
+      const input = screen.getByLabelText(/Nama Mempelai 1/i)
+      fireEvent.change(input, { target: { value: 'Updated' } })
+
+      const saveButton = screen.getByRole('button', { name: /Simpan/i })
+      fireEvent.click(saveButton)
+
+      await waitFor(() => {
+        const successMessage = screen.getByText(/berhasil disimpan/i)
+        expect(successMessage.closest('[role="status"]')).toBeInTheDocument()
       })
     })
   })

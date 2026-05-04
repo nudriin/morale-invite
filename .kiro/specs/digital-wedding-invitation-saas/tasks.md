@@ -146,7 +146,7 @@ The implementation is structured to deliver incremental value, starting with cor
   - Display error message and retain unsaved changes on failure
   - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.5, 20.1, 20.2, 20.3, 20.4, 20.5, 20.6_
 
-- [~] 18. Write unit tests for couple info form
+- [x] 18. Write unit tests for couple info form
   - Test form validation for required fields
   - Test photo upload validation (type and size)
   - Test social media URL validation
@@ -155,7 +155,7 @@ The implementation is structured to deliver incremental value, starting with cor
 
 ### Phase 5: Editor - Events Management
 
-- [~] 19. Implement events service
+- [x] 19. Implement events service
   - Create EventsService class with CRUD methods
   - Implement createEvent with validation
   - Implement updateEvent with time range validation
@@ -163,7 +163,7 @@ The implementation is structured to deliver incremental value, starting with cor
   - Implement getEvents with ordering by display_order
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
 
-- [~] 20. Build events list component
+- [x] 20. Build events list component
   - Display all events for invitation with name, date, and location
   - Add "Add Event" button
   - Add edit and delete buttons for each event
