@@ -402,14 +402,14 @@ The implementation is structured to deliver incremental value, starting with cor
 
 ### Phase 11: Admin Dashboard
 
-- [~] 51. Create admin layout with role check
+- [x] 51. Create admin layout with role check
   - Create admin layout (app/admin/layout.tsx)
   - Check admin role from user metadata
   - Redirect non-admin users to dashboard
   - Add admin navigation menu
   - _Requirements: 16.1_
 
-- [~] 52. Implement admin service
+- [x] 52. Implement admin service
   - Create AdminService class with user and theme management methods
   - Implement getUsers to list all registered users
   - Implement getUserDetails to view user information and invitations
@@ -417,20 +417,20 @@ The implementation is structured to deliver incremental value, starting with cor
   - Implement getThemes, createTheme, updateTheme methods
   - _Requirements: 16.2, 16.3, 16.4, 16.5, 16.6_
 
-- [~] 53. Build users management page
+- [x] 53. Build users management page
   - Display list of all registered users with email, plan, role
   - Add view details button to see user invitations
   - Add deactivate account button with confirmation
   - _Requirements: 16.2, 16.3, 16.6_
 
-- [~] 54. Build themes management page
+- [x] 54. Build themes management page
   - Display list of all themes with name, description, preview image
   - Add "Add Theme" button to create new themes
   - Add edit button to modify theme configuration
   - Add activate/deactivate toggle
   - _Requirements: 16.4, 16.5_
 
-- [~] 55. Write integration tests for admin dashboard
+- [x] 55. Write integration tests for admin dashboard
   - Test admin role check and redirect
   - Test user management operations
   - Test theme management operations
@@ -439,7 +439,7 @@ The implementation is structured to deliver incremental value, starting with cor
 
 ### Phase 12: Landing Page
 
-- [~] 56. Build landing page
+- [x] 56. Build landing page
   - Create landing page (app/(marketing)/page.tsx)
   - Add hero section with service description and registration CTA
   - Add features section highlighting key benefits
@@ -448,14 +448,14 @@ The implementation is structured to deliver incremental value, starting with cor
   - Ensure page is accessible without authentication
   - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5_
 
-- [~] 57. Optimize landing page for SEO
+- [x] 57. Optimize landing page for SEO
   - Add meta tags for title, description, keywords
   - Add structured data (JSON-LD) for organization
   - Create sitemap.xml
   - Create robots.txt
   - _Requirements: 17.6_
 
-- [~] 58. Wire up registration CTA
+- [x] 58. Wire up registration CTA
   - Add click handler to registration button
   - Redirect to registration page
   - _Requirements: 17.3, 17.4_
