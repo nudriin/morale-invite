@@ -1,41 +1,59 @@
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
-import type { GlobalSettings } from '@/lib/types'
+import type { Invitation, Event, Gallery, LoveStory, GlobalSettings, MusicConfig } from '@/lib/types'
+import HeroSection from '@/components/microsite/HeroSection'
+import EventsSection from '@/components/microsite/EventsSection'
+import GallerySection from '@/components/microsite/GallerySection'
+import LoveStorySection from '@/components/microsite/LoveStorySection'
+import RSVPForm from '@/components/microsite/RSVPForm'
+import CommentsSection from '@/components/microsite/CommentsSection'
+import MusicPlayer from '@/components/microsite/MusicPlayer'
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
 
 interface MicrositePageProps {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
 
+// ---------------------------------------------------------------------------
+// SEO Metadata — Task 42
+// Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6
+// ---------------------------------------------------------------------------
+
 export async function generateMetadata({ params }: MicrositePageProps): Promise<Metadata> {
+  const { slug } = await params
   const supabase = await createClient()
 
   const { data: invitation } = await supabase
     .from('invitations')
     .select('*')
-    .eq('slug', params.slug)
+    .eq('slug', slug)
     .eq('is_published', true)
     .single()
 
   if (!invitation) {
-    return { title: 'Invitation Not Found' }
+    return { title: 'Undangan Tidak Ditemukan' }
   }
 
   const settings = invitation.settings as GlobalSettings
+  const description =
+    settings.openingMessage ||
+    `Undangan pernikahan ${invitation.mempelai1_name} & ${invitation.mempelai2_name}`
+  const imageUrl =
+    settings.coverImageUrl || invitation.couple_photo_url || '/default-og-image.jpg'
 
   return {
     title: invitation.title,
-    description:
-      settings.openingMessage ||
-      `Wedding invitation for ${invitation.mempelai1_name} & ${invitation.mempelai2_name}`,
+    description,
     openGraph: {
       title: invitation.title,
-      description:
-        settings.openingMessage ||
-        `Wedding invitation for ${invitation.mempelai1_name} & ${invitation.mempelai2_name}`,
+      description,
       images: [
         {
-          url: settings.coverImageUrl || invitation.couple_photo_url || '/default-og-image.jpg',
+          url: imageUrl,
           width: 1200,
           height: 630,
           alt: `${invitation.mempelai1_name} & ${invitation.mempelai2_name}`,
@@ -46,39 +64,101 @@ export async function generateMetadata({ params }: MicrositePageProps): Promise<
     twitter: {
       card: 'summary_large_image',
       title: invitation.title,
-      description:
-        settings.openingMessage ||
-        `Wedding invitation for ${invitation.mempelai1_name} & ${invitation.mempelai2_name}`,
-      images: [settings.coverImageUrl || invitation.couple_photo_url || '/default-og-image.jpg'],
+      description,
+      images: [imageUrl],
     },
   }
 }
 
+// ---------------------------------------------------------------------------
+// Page — Task 41
+// Requirements: 13.1, 13.2, 13.4
+// ---------------------------------------------------------------------------
+
 export default async function MicrositePage({ params }: MicrositePageProps) {
+  const { slug } = await params
   const supabase = await createClient()
 
-  const { data: invitation } = await supabase
+  // Fetch invitation with all related data
+  const { data: invitationRow } = await supabase
     .from('invitations')
-    .select('*')
-    .eq('slug', params.slug)
+    .select('*, events(*), galleries(*), love_stories(*)')
+    .eq('slug', slug)
     .eq('is_published', true)
     .single()
 
-  if (!invitation) {
+  if (!invitationRow) {
     notFound()
   }
 
+  // Map snake_case DB row to camelCase types
+  const invitation: Invitation = {
+    id: invitationRow.id,
+    userId: invitationRow.user_id,
+    slug: invitationRow.slug,
+    title: invitationRow.title,
+    themeId: invitationRow.theme_id,
+    isPublished: invitationRow.is_published,
+    mempelai1Name: invitationRow.mempelai1_name,
+    mempelai2Name: invitationRow.mempelai2_name,
+    subtitle: invitationRow.subtitle,
+    couplePhotoUrl: invitationRow.couple_photo_url,
+    socialMedia: invitationRow.social_media ?? {},
+    settings: invitationRow.settings as GlobalSettings,
+    musicConfig: invitationRow.music_config as MusicConfig,
+    commentsEnabled: invitationRow.comments_enabled,
+    commentsPublic: invitationRow.comments_public,
+    createdAt: invitationRow.created_at,
+    updatedAt: invitationRow.updated_at,
+  }
+
+  const events: Event[] = (invitationRow.events ?? []).map((e: Record<string, unknown>) => ({
+    id: e.id as string,
+    invitationId: e.invitation_id as string,
+    name: e.name as string,
+    location: e.location as string,
+    fullAddress: e.full_address as string,
+    eventDate: e.event_date as string,
+    startTime: e.start_time as string,
+    endTime: e.end_time as string,
+    timezone: e.timezone as string,
+    googleMapsLink: e.google_maps_link as string | null,
+    displayOrder: e.display_order as number,
+    createdAt: e.created_at as string,
+    updatedAt: e.updated_at as string,
+  }))
+
+  const galleries: Gallery[] = (invitationRow.galleries ?? []).map((g: Record<string, unknown>) => ({
+    id: g.id as string,
+    invitationId: g.invitation_id as string,
+    mediaType: g.media_type as 'photo' | 'video',
+    mediaUrl: g.media_url as string | null,
+    youtubeVideoId: g.youtube_video_id as string | null,
+    displayOrder: g.display_order as number,
+    createdAt: g.created_at as string,
+  }))
+
+  const loveStories: LoveStory[] = (invitationRow.love_stories ?? []).map((ls: Record<string, unknown>) => ({
+    id: ls.id as string,
+    invitationId: ls.invitation_id as string,
+    photoUrl: ls.photo_url as string,
+    storyDate: ls.story_date as string,
+    title: ls.title as string,
+    description: ls.description as string,
+    displayOrder: ls.display_order as number,
+    createdAt: ls.created_at as string,
+    updatedAt: ls.updated_at as string,
+  }))
+
   return (
-    <main>
-      {/* Microsite content will be rendered here in future tasks */}
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold">{invitation.title}</h1>
-          <p className="mt-2 text-lg text-gray-600">
-            {invitation.mempelai1_name} &amp; {invitation.mempelai2_name}
-          </p>
-        </div>
-      </div>
+    <main className="min-h-screen bg-white">
+      <HeroSection invitation={invitation} />
+      <EventsSection events={events} />
+      <GallerySection galleries={galleries} />
+      <LoveStorySection loveStories={loveStories} />
+      <RSVPForm invitationId={invitation.id} />
+      <CommentsSection invitation={invitation} />
+      <MusicPlayer musicConfig={invitation.musicConfig} />
     </main>
   )
 }

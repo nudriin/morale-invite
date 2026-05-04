@@ -2,8 +2,10 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { invitationService } from '@/lib/services/invitation.service'
+import { statisticsService } from '@/lib/services/statistics.service'
 import type { Invitation } from '@/lib/types'
 import DashboardHomeClient from './DashboardHomeClient'
+import StatisticsCards from '@/components/ui/StatisticsCards'
 
 /**
  * Dashboard home page — Server Component.
@@ -27,6 +29,12 @@ export default async function DashboardPage() {
 
   const invitations: Invitation[] = await invitationService.getUserInvitations(user.id)
 
+  // Fetch statistics for the first invitation (if any) for the dashboard overview
+  const firstInvitation = invitations[0] ?? null
+  const initialStats = firstInvitation
+    ? await statisticsService.getStatistics(firstInvitation.id)
+    : null
+
   return (
     <div className="max-w-4xl mx-auto">
       {/* Page header */}
@@ -41,6 +49,19 @@ export default async function DashboardPage() {
         {/* "Create New Invitation" button — opens modal via client component */}
         <DashboardHomeClient userId={user.id} />
       </div>
+
+      {/* Statistics cards — shown when there is at least one invitation */}
+      {firstInvitation && (
+        <div className="mb-8">
+          <h2 className="text-sm font-medium text-gray-500 mb-3">
+            Statistik: {firstInvitation.title}
+          </h2>
+          <StatisticsCards
+            invitationId={firstInvitation.id}
+            initialStats={initialStats ?? undefined}
+          />
+        </div>
+      )}
 
       {/* Invitation list */}
       {invitations.length === 0 ? (
