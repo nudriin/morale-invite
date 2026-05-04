@@ -170,7 +170,7 @@ The implementation is structured to deliver incremental value, starting with cor
   - Implement delete confirmation dialog
   - _Requirements: 4.1, 4.2, 4.5, 4.6_
 
-- [~] 21. Build event form with validation
+- [x] 21. Build event form with validation
   - Create form with fields for name, location, full address, date, start time, end time, timezone
   - Add Google Maps link input field
   - Implement Zod schema validation for all fields
@@ -178,14 +178,14 @@ The implementation is structured to deliver incremental value, starting with cor
   - Display validation errors next to relevant fields
   - _Requirements: 4.2, 4.3, 4.4, 4.7_
 
-- [~] 22. Implement event CRUD operations
+- [x] 22. Implement event CRUD operations
   - Wire up add event functionality to create new event records
   - Wire up edit event functionality to update existing records
   - Wire up delete event functionality with cascade handling
   - Update events list after each operation
   - _Requirements: 4.1, 4.2, 4.4, 4.5, 4.6_
 
-- [~] 23. Write unit tests for events management
+- [x] 23. Write unit tests for events management
   - Test event form validation
   - Test time range validation
   - Test event CRUD operations
@@ -194,7 +194,7 @@ The implementation is structured to deliver incremental value, starting with cor
 
 ### Phase 6: Editor - Gallery Management
 
-- [~] 24. Implement gallery service
+- [x] 24. Implement gallery service
   - Create GalleryService class with methods for photo and video management
   - Implement uploadPhoto to store photos in Storage and create gallery records
   - Implement addYouTubeVideo with video ID validation
@@ -202,7 +202,7 @@ The implementation is structured to deliver incremental value, starting with cor
   - Implement getGallery with ordering by display_order
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6_
 
-- [~] 25. Build gallery manager component
+- [x] 25. Build gallery manager component
   - Display gallery grid with photos and YouTube video embeds
   - Add photo upload component supporting multiple files
   - Add YouTube video embed input with URL validation
@@ -211,7 +211,7 @@ The implementation is structured to deliver incremental value, starting with cor
   - Display gallery preview
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6_
 
-- [~] 26. Write unit tests for gallery management
+- [x] 26. Write unit tests for gallery management
   - Test photo upload validation
   - Test YouTube URL validation
   - Test gallery CRUD operations
@@ -220,7 +220,7 @@ The implementation is structured to deliver incremental value, starting with cor
 
 ### Phase 7: Editor - Love Story Timeline
 
-- [~] 27. Implement love story service
+- [x] 27. Implement love story service
   - Create LoveStoryService class with CRUD methods
   - Implement createEntry with photo upload
   - Implement updateEntry with validation
@@ -228,21 +228,21 @@ The implementation is structured to deliver incremental value, starting with cor
   - Implement getEntries with chronological ordering by story_date
   - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7_
 
-- [~] 28. Build love story manager component
+- [x] 28. Build love story manager component
   - Display love story entries in chronological order with photo, date, title, description
   - Add "Add Entry" button
   - Add edit and delete buttons for each entry
   - Implement delete confirmation dialog
   - _Requirements: 8.1, 8.2, 8.4, 8.5, 8.6, 8.7_
 
-- [~] 29. Build love story entry form
+- [x] 29. Build love story entry form
   - Create form with fields for photo upload, date, title, description
   - Implement Zod schema validation
   - Add photo preview
   - Wire up create and update operations
   - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6_
 
-- [~] 30. Write unit tests for love story management
+- [x] 30. Write unit tests for love story management
   - Test love story form validation
   - Test photo upload for entries
   - Test CRUD operations
@@ -251,7 +251,7 @@ The implementation is structured to deliver incremental value, starting with cor
 
 ### Phase 8: Editor - Global Settings and Theme
 
-- [~] 31. Build global settings form
+- [x] 31. Build global settings form
   - Create form with fields for title, language, heading font, content font, font size
   - Add cover image upload with 2MB validation
   - Add text inputs for opening message and closing message
@@ -259,34 +259,34 @@ The implementation is structured to deliver incremental value, starting with cor
   - Store all settings in JSONB format
   - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8_
 
-- [~] 32. Implement background music configuration
+- [x] 32. Implement background music configuration
   - Add dropdown list of royalty-free music options
   - Add YouTube video ID input as alternative
   - Validate YouTube ID format
   - Store music configuration in JSONB format
   - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
 
-- [~] 33. Implement comments toggle settings
+- [x] 33. Implement comments toggle settings
   - Add toggle to enable/disable comments feature
   - Add toggle to control public visibility of comments
   - Store settings in database
   - _Requirements: 7.1, 7.2_
 
-- [~] 34. Create default free theme
+- [x] 34. Create default free theme
   - Design one free theme with color scheme and layout
   - Create theme configuration structure in JSONB
   - Insert theme record into themes table
   - Set theme as free (is_free = true)
   - _Requirements: 12.1, 12.2_
 
-- [~] 35. Build theme selector component
+- [x] 35. Build theme selector component
   - Display available themes based on user plan (Free_Plan = 1 theme)
   - Add theme preview functionality
   - Implement theme selection to update invitation theme_id
   - Apply theme configuration to microsite
   - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
 
-- [~] 36. Write unit tests for settings and theme
+- [x] 36. Write unit tests for settings and theme
   - Test settings form validation
   - Test cover image upload validation
   - Test WhatsApp template variable parsing

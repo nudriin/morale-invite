@@ -5,6 +5,7 @@ import { eventsService } from '@/lib/services/events.service'
 import type { Event } from '@/lib/types'
 import { format } from 'date-fns'
 import { id as idLocale } from 'date-fns/locale'
+import EventForm from './EventForm'
 
 // ---------------------------------------------------------------------------
 // Props
@@ -44,6 +45,10 @@ export default function EventsList({ invitationId, initialEvents }: EventsListPr
   const [eventToDelete, setEventToDelete] = useState<Event | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
 
+  // Form state - for add/edit
+  const [showForm, setShowForm] = useState(false)
+  const [editingEvent, setEditingEvent] = useState<Event | null>(null)
+
   // -------------------------------------------------------------------------
   // Fetch events
   // -------------------------------------------------------------------------
@@ -61,6 +66,47 @@ export default function EventsList({ invitationId, initialEvents }: EventsListPr
     } finally {
       setIsLoading(false)
     }
+  }
+
+  // -------------------------------------------------------------------------
+  // Add/Edit handlers
+  // -------------------------------------------------------------------------
+
+  /**
+   * Open form to add new event
+   * Requirement 4.1
+   */
+  function handleAddClick() {
+    setEditingEvent(null)
+    setShowForm(true)
+  }
+
+  /**
+   * Open form to edit existing event
+   * Requirement 4.5
+   */
+  function handleEditClick(event: Event) {
+    setEditingEvent(event)
+    setShowForm(true)
+  }
+
+  /**
+   * Handle successful form submission (add or edit)
+   * Requirements: 4.1, 4.4, 4.5
+   */
+  function handleFormSuccess() {
+    setShowForm(false)
+    setEditingEvent(null)
+    // Refresh events list
+    fetchEvents()
+  }
+
+  /**
+   * Handle form cancellation
+   */
+  function handleFormCancel() {
+    setShowForm(false)
+    setEditingEvent(null)
   }
 
   // -------------------------------------------------------------------------
@@ -133,6 +179,33 @@ export default function EventsList({ invitationId, initialEvents }: EventsListPr
   // Render
   // -------------------------------------------------------------------------
 
+  // If form is open, show form instead of list
+  if (showForm) {
+    return (
+      <div className="space-y-6">
+        {/* Form header */}
+        <div>
+          <h2 className="text-lg font-semibold text-gray-900">
+            {editingEvent ? 'Edit Acara' : 'Tambah Acara Baru'}
+          </h2>
+          <p className="mt-1 text-sm text-gray-500">
+            {editingEvent 
+              ? 'Perbarui detail acara pernikahan Anda.'
+              : 'Tambahkan detail acara pernikahan Anda.'}
+          </p>
+        </div>
+
+        {/* Event form */}
+        <EventForm
+          invitationId={invitationId}
+          event={editingEvent}
+          onSuccess={handleFormSuccess}
+          onCancel={handleFormCancel}
+        />
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-6">
       {/* Header with Add button */}
@@ -151,6 +224,7 @@ export default function EventsList({ invitationId, initialEvents }: EventsListPr
         {/* Add Event button - Requirement 4.1 */}
         <button
           type="button"
+          onClick={handleAddClick}
           className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
           aria-label="Tambah acara baru"
         >
@@ -306,6 +380,7 @@ export default function EventsList({ invitationId, initialEvents }: EventsListPr
                   {/* Edit button - Requirement 4.5 */}
                   <button
                     type="button"
+                    onClick={() => handleEditClick(event)}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
                     aria-label={`Edit acara ${event.name}`}
                   >
