@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Menu } from 'lucide-react'
 import DashboardSidebar from './DashboardSidebar'
 
 interface DashboardShellProps {
@@ -34,11 +35,9 @@ export default function DashboardShell({ userEmail, children }: DashboardShellPr
             className="p-2 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-rose-500"
             aria-label="Open sidebar"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+            <Menu className="w-5 h-5" aria-hidden="true" />
           </button>
-          <span className="text-base font-semibold text-rose-600">💍 WeddingInvite</span>
+          <span className="text-base font-semibold text-rose-600">WeddingInvite</span>
         </header>
 
         {/* Page content */}

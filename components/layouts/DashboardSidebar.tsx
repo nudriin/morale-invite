@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { Mail, LogOut, X } from 'lucide-react'
 import { authService } from '@/lib/services/auth.service'
 
 interface NavItem {
@@ -15,22 +16,7 @@ const navItems: NavItem[] = [
   {
     label: 'Undangan Saya',
     href: '/dashboard',
-    icon: (
-      <svg
-        className="w-5 h-5"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-        />
-      </svg>
-    ),
+    icon: <Mail className="w-5 h-5" aria-hidden="true" />,
   },
 ]
 
@@ -75,7 +61,7 @@ export default function DashboardSidebar({
       {/* Logo / Brand */}
       <div className="flex items-center justify-between h-16 px-6 border-b border-gray-200 flex-shrink-0">
         <Link href="/dashboard" className="flex items-center gap-2">
-          <span className="text-lg font-bold text-rose-600">💍 WeddingInvite</span>
+          <span className="text-lg font-bold text-rose-600">WeddingInvite</span>
         </Link>
         {/* Mobile close button */}
         {onMobileClose && (
@@ -84,9 +70,7 @@ export default function DashboardSidebar({
             className="lg:hidden p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-rose-500"
             aria-label="Close sidebar"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         )}
       </div>
@@ -137,20 +121,7 @@ export default function DashboardSidebar({
           className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-600 rounded-lg hover:bg-gray-100 hover:text-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-rose-500"
           aria-label="Sign out"
         >
-          <svg
-            className="w-4 h-4 flex-shrink-0"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-            />
-          </svg>
+          <LogOut className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
           {isLoggingOut ? 'Signing out…' : 'Sign out'}
         </button>
       </div>
