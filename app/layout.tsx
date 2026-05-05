@@ -18,8 +18,8 @@ const lato = Lato({
 });
 
 export const metadata: Metadata = {
-  title: "Digital Wedding Invitation SaaS",
-  description: "Create beautiful digital wedding invitations with custom URLs",
+  title: "Morale Invite | Platform Undangan Digital Premium",
+  description: "Buat undangan pernikahan digital yang elegan dan berkesan dengan Morale Invite.",
 };
 
 export default function RootLayout({

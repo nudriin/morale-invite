@@ -1,6 +1,6 @@
-# Digital Wedding Invitation SaaS
-
-A modern web application for creating and managing digital wedding invitations with custom URLs, built with Next.js 14+ and Supabase.
+# Morale Invite
+ 
+A premium digital wedding invitation platform for creating and managing elegant wedding microsites with custom URLs, built with Next.js 14+ and Supabase.
 
 ## Features
 
