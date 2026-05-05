@@ -253,21 +253,21 @@ export default async function MicrositePage({ params }: MicrositePageProps) {
                   ? <CoupleSection key="couple" invitation={invitation} theme={resolvedTheme} />
                   : null
               case 'events':
-                return <EventsSection key="events" events={events} theme={resolvedTheme} />
+                return <EventsSection key="events" events={events} invitation={invitation} theme={resolvedTheme} />
               case 'gallery':
                 return resolvedTheme.showGallery !== false
-                  ? <GallerySection key="gallery" galleries={galleries} theme={resolvedTheme} />
+                  ? <GallerySection key="gallery" galleries={galleries} invitation={invitation} theme={resolvedTheme} />
                   : null
               case 'loveStory':
                 return resolvedTheme.showLoveStory !== false
-                  ? <LoveStorySection key="loveStory" loveStories={loveStories} theme={resolvedTheme} settings={invitation.settings} />
+                  ? <LoveStorySection key="loveStory" loveStories={loveStories} invitation={invitation} theme={resolvedTheme} settings={invitation.settings} />
                   : null
               case 'gift':
                 return (resolvedTheme.showGift === true && giftAccounts.length > 0)
-                  ? <GiftSection key="gift" giftAccounts={giftAccounts} theme={resolvedTheme} />
+                  ? <GiftSection key="gift" giftAccounts={giftAccounts} invitation={invitation} theme={resolvedTheme} />
                   : null
               case 'rsvp':
-                return <RSVPForm key="rsvp" invitationId={invitation.id} theme={resolvedTheme} />
+                return <RSVPForm key="rsvp" invitationId={invitation.id} invitation={invitation} theme={resolvedTheme} />
               case 'comments':
                 return <CommentsSection key="comments" invitation={invitation} theme={resolvedTheme} />
               case 'thankYou':

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "error-container": "#93000a",
+                    "surface-container": "#20201f",
+                    "tertiary-fixed-dim": "#d6c692",
+                    "primary-fixed": "#e5e2e1",
+                    "on-tertiary-fixed-variant": "#51461e",
+                    "inverse-primary": "#5f5e5e",
+                    "on-secondary-fixed-variant": "#574500",
+                    "secondary-fixed-dim": "#e9c349",
+                    "on-tertiary": "#3a3009",
+                    "primary": "#c9c6c5",
+                    "on-primary-container": "#7b7979",
+                    "on-surface": "#e5e2e1",
+                    "on-primary-fixed": "#1c1b1b",
+                    "surface-bright": "#393939",
+                    "tertiary": "#d6c692",
+                    "surface-container-high": "#2a2a2a",
+                    "surface-container-lowest": "#0e0e0e",
+                    "surface-container-highest": "#353535",
+                    "on-primary-fixed-variant": "#474646",
+                    "on-tertiary-fixed": "#231b00",
+                    "inverse-on-surface": "#313030",
+                    "surface-dim": "#131313",
+                    "secondary-container": "#af8d11",
+                    "on-secondary-fixed": "#241a00",
+                    "surface-variant": "#353535",
+                    "secondary": "#e9c349",
+                    "inverse-surface": "#e5e2e1",
+                    "tertiary-container": "#0e0a00",
+                    "outline": "#8e9192",
+                    "outline-variant": "#444748",
+                    "on-secondary-container": "#342800",
+                    "on-background": "#e5e2e1",
+                    "on-error-container": "#ffdad6",
+                    "tertiary-fixed": "#f3e2ac",
+                    "primary-container": "#0a0a0a",
+                    "on-secondary": "#3c2f00",
+                    "primary-fixed-dim": "#c9c6c5",
+                    "background": "#131313",
+                    "on-surface-variant": "#c4c7c7",
+                    "surface-tint": "#c9c6c5",
+                    "surface": "#131313",
+                    "secondary-fixed": "#ffe088",
+                    "on-tertiary-container": "#86794c",
+                    "on-primary": "#313030",
+                    "error": "#ffb4ab",
+                    "surface-container-low": "#1c1b1b",
+                    "on-error": "#690005"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "sm": "8px",
+                    "xxl": "128px",
+                    "md": "16px",
+                    "unit": "4px",
+                    "xl": "64px",
+                    "margin": "48px",
+                    "lg": "32px",
+                    "gutter": "24px",
+                    "xs": "4px"
+            },
+            "fontFamily": {
+                    "label-lg": ["Noto Serif"],
+                    "display-md": ["Noto Serif"],
+                    "headline-md": ["Noto Serif"],
+                    "headline-lg": ["Noto Serif"],
+                    "display-lg": ["Noto Serif"],
+                    "body-lg": ["Noto Serif"],
+                    "body-md": ["Noto Serif"],
+                    "label-sm": ["Noto Serif"]
+            },
+            "fontSize": {
+                    "label-lg": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.15em", "fontWeight": "600"}],
+                    "display-md": ["48px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.3", "letterSpacing": "0.02em", "fontWeight": "400"}],
+                    "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "letterSpacing": "0.01em", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "letterSpacing": "0.01em", "fontWeight": "400"}],
+                    "label-sm": ["12px", {"lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .hairline-gold {
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #D4AF37 0%, #C2B280 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-gradient-border {
+            border: 1px solid;
+            border-image-source: linear-gradient(135deg, #D4AF37 0%, #C2B280 100%);
+            border-image-slice: 1;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen selection:bg-secondary selection:text-on-secondary">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-surface border-b border-outline-variant/30">
+<div class="flex justify-between items-center w-full px-margin py-md max-w-7xl mx-auto">
+<button class="text-secondary active:scale-95 transition-transform">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h1 class="text-display-lg font-display-lg bg-gradient-to-br from-secondary to-tertiary-fixed-dim bg-clip-text text-transparent">M&amp;S</h1>
+<button class="text-secondary active:scale-95 transition-transform">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</div>
+</header>
+<main class="pt-xxl pb-xxl px-margin max-w-7xl mx-auto space-y-xxl">
+<!-- Hero Section & Countdown -->
+<section class="text-center space-y-lg">
+<div class="space-y-sm">
+<span class="text-label-lg font-label-lg text-secondary tracking-[0.3em] block">SAVE THE DATE</span>
+<h2 class="text-display-md font-display-md text-on-surface">The Celebration of Love</h2>
+</div>
+<!-- Countdown Bento Grid -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-gutter max-w-3xl mx-auto pt-lg">
+<div class="hairline-gold bg-surface-container p-lg flex flex-col items-center">
+<span class="text-display-md font-display-md text-secondary">24</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">DAYS</span>
+</div>
+<div class="hairline-gold bg-surface-container p-lg flex flex-col items-center">
+<span class="text-display-md font-display-md text-secondary">12</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">HOURS</span>
+</div>
+<div class="hairline-gold bg-surface-container p-lg flex flex-col items-center">
+<span class="text-display-md font-display-md text-secondary">45</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">MINUTES</span>
+</div>
+<div class="hairline-gold bg-surface-container p-lg flex flex-col items-center">
+<span class="text-display-md font-display-md text-secondary">18</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">SECONDS</span>
+</div>
+</div>
+</section>
+<!-- Monogram Divider -->
+<div class="flex items-center justify-center gap-lg">
+<div class="h-[1px] flex-grow bg-gradient-to-r from-transparent via-outline-variant/50 to-transparent"></div>
+<div class="text-display-lg font-display-lg gold-gradient-text opacity-50 select-none">M&amp;S</div>
+<div class="h-[1px] flex-grow bg-gradient-to-r from-transparent via-outline-variant/50 to-transparent"></div>
+</div>
+<!-- Events Grid -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
+<!-- Akad Nikah Card -->
+<div class="hairline-gold bg-surface-container-high p-margin space-y-lg relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-lg opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-[120px]">church</span>
+</div>
+<div class="space-y-sm">
+<span class="text-label-lg font-label-lg text-secondary tracking-widest block">MATRIMONY</span>
+<h3 class="text-headline-lg font-headline-lg text-on-surface">Akad Nikah</h3>
+</div>
+<div class="space-y-md">
+<div class="flex items-start gap-md">
+<span class="material-symbols-outlined text-secondary">calendar_today</span>
+<div>
+<p class="text-body-lg font-body-lg">Saturday, 24 August 2024</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">10:00 WIB – 12:00 WIB</p>
+</div>
+</div>
+<div class="flex items-start gap-md">
+<span class="material-symbols-outlined text-secondary">location_on</span>
+<div>
+<p class="text-body-lg font-body-lg">Masjid Al-Ikhlas</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Kebayoran Baru, Jakarta Selatan</p>
+</div>
+</div>
+</div>
+<button class="w-full py-md bg-secondary text-on-secondary font-label-lg tracking-widest hover:opacity-90 transition-all">
+                    LIHAT LOKASI
+                </button>
+</div>
+<!-- Resepsi Card -->
+<div class="hairline-gold bg-surface-container-high p-margin space-y-lg relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-lg opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-[120px]">celebration</span>
+</div>
+<div class="space-y-sm">
+<span class="text-label-lg font-label-lg text-secondary tracking-widest block">RECEPTION</span>
+<h3 class="text-headline-lg font-headline-lg text-on-surface">Resepsi</h3>
+</div>
+<div class="space-y-md">
+<div class="flex items-start gap-md">
+<span class="material-symbols-outlined text-secondary">calendar_today</span>
+<div>
+<p class="text-body-lg font-body-lg">Saturday, 24 August 2024</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">19:00 WIB – Finish</p>
+</div>
+</div>
+<div class="flex items-start gap-md">
+<span class="material-symbols-outlined text-secondary">location_on</span>
+<div>
+<p class="text-body-lg font-body-lg">The Grand Ballroom</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Hotel Mulia Senayan, Jakarta</p>
+</div>
+</div>
+</div>
+<button class="w-full py-md border border-secondary text-secondary font-label-lg tracking-widest hover:bg-secondary/10 transition-all">
+                    LIHAT LOKASI
+                </button>
+</div>
+</section>
+<!-- Map Illustration Section -->
+<section class="space-y-lg">
+<div class="text-center">
+<h3 class="text-headline-md font-headline-md text-on-surface">Venue Location</h3>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-sm">CENTRAL JAKARTA, INDONESIA</p>
+</div>
+<div class="hairline-gold h-[400px] w-full bg-surface-container-lowest relative overflow-hidden group">
+<div class="absolute inset-0 grayscale contrast-125 opacity-40 mix-blend-luminosity">
+<img class="w-full h-full object-cover" data-alt="A refined, minimalist satellite map view of an upscale urban district in Jakarta, rendered in a dark obsidian and gold color palette. The image features thin golden lines highlighting major arterial roads and landmarks, creating a high-end architectural illustration feel. The lighting is low-key, emphasizing the premium and exclusive mood of the wedding celebration location." data-location="Jakarta" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAstYNqbyR-SC7QQ_XweUwVfUkFobbmRPLJm2Fd_LQNm0L3Q6SHOk1XNzX4kVPIYrlC64SPLty6kuQXDL4H3J4nXKJcoJUJUAXGfmqlr4vBeRmc_qkq6xmOA12Ha2SMGP8xR_UdPeFBJ5Su299X2D8bVYcABh3dcmoys59-JJ02a66yDW6xZeDz0mMugRe2q_n7D9hrlI1Aw6b9pssXvqgCrYyB4Nbn7OBA1gR31m_iPSzTs_lHJOcJNBUpQDWBbY79UQex4SNot4eK"/>
+</div>
+<!-- Stylized Map Marker -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+<div class="w-12 h-12 rounded-full bg-secondary/20 flex items-center justify-center border border-secondary animate-pulse">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">location_on</span>
+</div>
+<div class="mt-md bg-surface-container-highest/90 backdrop-blur-md border border-outline-variant p-sm px-md">
+<span class="text-label-sm font-label-sm text-secondary">THE GRAND BALLROOM</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full py-xxl bg-surface-container-lowest border-t border-outline-variant/20">
+<div class="flex flex-col items-center gap-lg w-full text-center px-margin max-w-7xl mx-auto">
+<h2 class="text-headline-md font-headline-md text-secondary tracking-widest">MARCEL &amp; SOPHIE</h2>
+<div class="flex gap-lg">
+<a class="text-on-surface-variant hover:text-secondary transition-all text-label-sm font-label-sm" href="#">Privacy</a>
+<a class="text-on-surface-variant hover:text-secondary transition-all text-label-sm font-label-sm" href="#">Registry</a>
+<a class="text-on-surface-variant hover:text-secondary transition-all text-label-sm font-label-sm" href="#">Contact</a>
+</div>
+<p class="text-body-md font-body-md text-tertiary">© 2024 MARCEL &amp; SOPHIE. DESIGNED FOR ETERNITY.</p>
+</div>
+</footer>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 bg-surface-container border-t border-outline-variant/30 md:hidden">
+<div class="flex justify-around items-center px-lg pb-4 h-16">
+<a class="flex flex-col items-center justify-center text-on-surface-variant pt-2 hover:text-tertiary transition-colors" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="text-label-sm font-label-sm">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant pt-2 hover:text-tertiary transition-colors" href="#">
+<span class="material-symbols-outlined">favorite</span>
+<span class="text-label-sm font-label-sm">Couple</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary font-bold border-t-2 border-secondary pt-2" href="#">
+<span class="material-symbols-outlined">calendar_month</span>
+<span class="text-label-sm font-label-sm">Events</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant pt-2 hover:text-tertiary transition-colors" href="#">
+<span class="material-symbols-outlined">how_to_reg</span>
+<span class="text-label-sm font-label-sm">RSVP</span>
+</a>
+</div>
+</nav>
+</body></html>

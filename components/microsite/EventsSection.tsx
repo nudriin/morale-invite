@@ -18,9 +18,11 @@ import type { Event } from '@/lib/types'
 import type { ThemeConfig } from '@/lib/utils/theme'
 import { cardShapeRadius, cardBgStyle } from '@/lib/utils/theme'
 import SectionHeader from '@/components/microsite/SectionHeader'
+import SectionBackgroundWrapper from '@/components/microsite/SectionBackgroundWrapper'
 
 interface EventsSectionProps {
   events: Event[]
+  invitation?: Partial<import('@/lib/types').Invitation>
   theme?: ThemeConfig
 }
 
@@ -370,7 +372,7 @@ function useTokens(theme: ThemeConfig) {
 
 // ── Main export ───────────────────────────────────────────────────────────────
 
-export default function EventsSection({ events, theme = {} }: EventsSectionProps) {
+export default function EventsSection({ events, invitation, theme = {} }: EventsSectionProps) {
   if (!events || events.length === 0) return null
 
   const sorted = [...events].sort((a, b) => a.displayOrder - b.displayOrder)
@@ -384,7 +386,13 @@ export default function EventsSection({ events, theme = {} }: EventsSectionProps
   const firstDate    = sorted[0]?.eventDate
 
   return (
-    <section className="py-14 px-5" aria-label="Jadwal acara" style={{ backgroundColor: surface }}>
+    <SectionBackgroundWrapper
+      sectionKey="events"
+      theme={theme}
+      invitation={invitation}
+      className="py-14 px-5"
+      ariaLabel="Jadwal acara"
+    >
       <div className="max-w-sm mx-auto space-y-10">
 
         {/* Section header */}
@@ -425,6 +433,6 @@ export default function EventsSection({ events, theme = {} }: EventsSectionProps
           <CardCentered sorted={sorted} tokens={tokens} cardRadius={cardRadius} cardBg={cardBg} />
         )}
       </div>
-    </section>
+    </SectionBackgroundWrapper>
   )
 }

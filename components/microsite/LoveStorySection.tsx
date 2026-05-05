@@ -13,11 +13,13 @@
 import Image from 'next/image'
 import type { LoveStory, GlobalSettings } from '@/lib/types'
 import type { ThemeConfig } from '@/lib/utils/theme'
-import { cardShapeRadius, cardBgStyle } from '@/lib/utils/theme'
+import { cardShapeRadius, innerCardRadius, cardBgStyle } from '@/lib/utils/theme'
 import SectionHeader from '@/components/microsite/SectionHeader'
+import SectionBackgroundWrapper from '@/components/microsite/SectionBackgroundWrapper'
 
 interface LoveStorySectionProps {
   loveStories: LoveStory[]
+  invitation?: Partial<import('@/lib/types').Invitation>
   theme?: ThemeConfig
   settings?: GlobalSettings
 }
@@ -42,18 +44,19 @@ interface StoryCardProps {
   heading: string
   body: string
   cardRadius?: string
+  innerRadius?: string
   cardBg?: React.CSSProperties
 }
 
-function StoryCard({ entry, primary, secondary, container, outline, muted, heading, body, cardRadius = '0.5rem', cardBg }: StoryCardProps) {
+function StoryCard({ entry, primary, secondary, container, outline, muted, heading, body, cardRadius = '0.5rem', innerRadius = '0.25rem', cardBg }: StoryCardProps) {
   const bgStyle = cardBg ?? { backgroundColor: container, border: `1px solid ${outline}30` }
   return (
     <div
-      className="p-5"
+      className="p-5 overflow-hidden"
       style={{ ...bgStyle, borderRadius: cardRadius }}
     >
       {entry.photoUrl && (
-        <div className="relative w-full aspect-video overflow-hidden mb-4" style={{ borderRadius: `calc(${cardRadius} - 4px)` }}>
+        <div className="relative w-full aspect-video overflow-hidden mb-4" style={{ borderRadius: innerRadius }}>
           <Image src={entry.photoUrl} alt={entry.title} fill className="object-cover" />
         </div>
       )}
@@ -92,11 +95,11 @@ function TimelineDot({ secondary, surface }: { secondary: string; surface: strin
 // ── Style: alternating (default) ──────────────────────────────────────────
 
 function AlternatingTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof useColors> }) {
-  const { primary, secondary, surface, container, outline, muted, heading, body, cardRadius, cardBg } = colors
+  const { primary, secondary, surface, container, outline, muted, heading, body, cardRadius, innerRadius, cardBg } = colors
   return (
     <div className="relative">
       <div
-        className="absolute left-1/2 top-0 bottom-0 w-px -translate-x-1/2"
+        className="absolute left-[calc(50%-0.5px)] md:left-1/2 top-0 bottom-0 w-px md:-translate-x-1/2"
         style={{ backgroundColor: `${outline}40` }}
         aria-hidden="true"
       />
@@ -104,15 +107,15 @@ function AlternatingTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: 
         {sorted.map((entry, index) => (
           <article
             key={entry.id}
-            className={`relative flex flex-col md:flex-row gap-6 ${index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'}`}
+            className={`relative flex flex-col items-center md:flex-row gap-4 md:gap-6 ${index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'}`}
           >
             <div
-              className="absolute left-1/2 w-3 h-3 rounded-full -translate-x-1/2 mt-2 ring-4 z-10"
+              className="relative md:absolute md:left-1/2 w-4 h-4 md:w-3 md:h-3 rounded-full md:-translate-x-1/2 mb-2 md:mt-2 ring-4 z-10 flex-shrink-0"
               style={{ backgroundColor: secondary, outlineColor: surface }}
               aria-hidden="true"
             />
-            <div className={`ml-8 md:ml-0 md:w-1/2 ${index % 2 === 0 ? 'md:pr-10' : 'md:pl-10'}`}>
-              <StoryCard entry={entry} primary={primary} secondary={secondary} container={container} outline={outline} muted={muted} heading={heading} body={body} cardRadius={cardRadius} cardBg={cardBg} />
+            <div className={`w-full md:w-1/2 ${index % 2 === 0 ? 'md:pr-10' : 'md:pl-10'}`}>
+              <StoryCard entry={entry} primary={primary} secondary={secondary} container={container} outline={outline} muted={muted} heading={heading} body={body} cardRadius={cardRadius} innerRadius={innerRadius} cardBg={cardBg} />
             </div>
             <div className="hidden md:block md:w-1/2" aria-hidden="true" />
           </article>
@@ -125,7 +128,7 @@ function AlternatingTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: 
 // ── Style: left-aligned ───────────────────────────────────────────────────
 
 function LeftAlignedTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof useColors> }) {
-  const { primary, secondary, surface, container, outline, muted, heading, body, cardRadius, cardBg } = colors
+  const { primary, secondary, surface, container, outline, muted, heading, body, cardRadius, innerRadius, cardBg } = colors
   return (
     <div className="relative pl-8">
       <div className="absolute left-3 top-0 bottom-0 w-px" style={{ backgroundColor: `${outline}40` }} aria-hidden="true" />
@@ -133,7 +136,7 @@ function LeftAlignedTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: 
         {sorted.map((entry) => (
           <article key={entry.id} className="relative">
             <div className="absolute -left-5 top-5 w-3 h-3 rounded-full ring-4 z-10" style={{ backgroundColor: secondary, outlineColor: surface }} aria-hidden="true" />
-            <StoryCard entry={entry} primary={primary} secondary={secondary} container={container} outline={outline} muted={muted} heading={heading} body={body} cardRadius={cardRadius} cardBg={cardBg} />
+            <StoryCard entry={entry} primary={primary} secondary={secondary} container={container} outline={outline} muted={muted} heading={heading} body={body} cardRadius={cardRadius} innerRadius={innerRadius} cardBg={cardBg} />
           </article>
         ))}
       </div>
@@ -144,7 +147,7 @@ function LeftAlignedTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: 
 // ── Style: centered-dots ──────────────────────────────────────────────────
 
 function CenteredDotsTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof useColors> }) {
-  const { primary, secondary, surface, container, outline, muted, heading, body, cardRadius, cardBg } = colors
+  const { primary, secondary, surface, container, outline, muted, heading, body, cardRadius, innerRadius, cardBg } = colors
   const bgStyle = cardBg ?? { backgroundColor: container, border: `1px solid ${outline}30` }
   return (
     <div className="relative">
@@ -158,7 +161,7 @@ function CenteredDotsTimeline({ sorted, colors }: { sorted: LoveStory[]; colors:
             </time>
             <div className="w-full max-w-md p-5" style={{ ...bgStyle, borderRadius: cardRadius }}>
               {entry.photoUrl && (
-                <div className="relative w-full aspect-video overflow-hidden mb-4" style={{ borderRadius: `calc(${cardRadius} - 4px)` }}>
+                <div className="relative w-full aspect-video overflow-hidden mb-4" style={{ borderRadius: innerRadius }}>
                   <Image src={entry.photoUrl} alt={entry.title} fill className="object-cover" />
                 </div>
               )}
@@ -175,12 +178,12 @@ function CenteredDotsTimeline({ sorted, colors }: { sorted: LoveStory[]; colors:
 // ── Style: cards-only ─────────────────────────────────────────────────────
 
 function CardsOnlyTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof useColors> }) {
-  const { primary, secondary, container, outline, muted, heading, body, cardRadius, cardBg } = colors
+  const { primary, secondary, container, outline, muted, heading, body, cardRadius, innerRadius, cardBg } = colors
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
       {sorted.map((entry) => (
         <article key={entry.id}>
-          <StoryCard entry={entry} primary={primary} secondary={secondary} container={container} outline={outline} muted={muted} heading={heading} body={body} cardRadius={cardRadius} cardBg={cardBg} />
+          <StoryCard entry={entry} primary={primary} secondary={secondary} container={container} outline={outline} muted={muted} heading={heading} body={body} cardRadius={cardRadius} innerRadius={innerRadius} cardBg={cardBg} />
         </article>
       ))}
     </div>
@@ -236,13 +239,14 @@ function useColors(theme: ThemeConfig) {
     heading:   theme.headingFont    ?? 'Noto Serif',
     body:      theme.contentFont    ?? 'Manrope',
     cardRadius: cardShapeRadius(theme.cardShape),
+    innerRadius: innerCardRadius(theme.cardShape),
     cardBg:     cardBgStyle(theme.cardBackground, container, outline, primary),
   }
 }
 
 // ── Main export ───────────────────────────────────────────────────────────
 
-export default function LoveStorySection({ loveStories, theme = {}, settings }: LoveStorySectionProps) {
+export default function LoveStorySection({ loveStories, invitation, theme = {}, settings }: LoveStorySectionProps) {
   if (!loveStories || loveStories.length === 0) return null
 
   const sorted = [...loveStories].sort((a, b) => {
@@ -259,7 +263,13 @@ export default function LoveStorySection({ loveStories, theme = {}, settings }: 
   const style = theme.loveStoryStyle ?? 'alternating'
 
   return (
-    <section className="py-20 px-6" aria-label="Kisah cinta" style={{ backgroundColor: surface }}>
+    <SectionBackgroundWrapper
+      sectionKey="loveStory"
+      theme={theme}
+      invitation={invitation}
+      className="py-20 px-6"
+      ariaLabel="Kisah cinta"
+    >
       <div className="max-w-2xl mx-auto space-y-16">
 
         {/* Romantic quote */}
@@ -319,6 +329,6 @@ export default function LoveStorySection({ loveStories, theme = {}, settings }: 
           <div className="flex-1 h-px" style={{ background: `linear-gradient(to left, transparent, ${muted}60)` }} />
         </div>
       </div>
-    </section>
+    </SectionBackgroundWrapper>
   )
 }

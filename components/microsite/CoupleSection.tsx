@@ -18,6 +18,7 @@ import type { Invitation } from '@/lib/types'
 import type { ThemeConfig } from '@/lib/utils/theme'
 import { cardShapeRadius, cardBgStyle } from '@/lib/utils/theme'
 import SectionHeader from '@/components/microsite/SectionHeader'
+import SectionBackgroundWrapper from '@/components/microsite/SectionBackgroundWrapper'
 
 interface CoupleSectionProps {
   invitation: Invitation
@@ -311,10 +312,12 @@ export default function CoupleSection({ invitation, theme = {} }: CoupleSectionP
   const headerStyle = theme.sectionHeaderStyle ?? 'centered-serif'
 
   return (
-    <section
+    <SectionBackgroundWrapper
+      sectionKey="couple"
+      theme={theme}
+      invitation={invitation}
       className="py-14 px-5"
-      aria-label="Profil mempelai"
-      style={{ backgroundColor: surface }}
+      ariaLabel="Profil mempelai"
     >
       <div className="max-w-sm mx-auto space-y-8">
 
@@ -352,6 +355,6 @@ export default function CoupleSection({ invitation, theme = {} }: CoupleSectionP
           <PillCards invitation={invitation} tokens={tokens} cardBg={cardBg} />
         )}
       </div>
-    </section>
+    </SectionBackgroundWrapper>
   )
 }

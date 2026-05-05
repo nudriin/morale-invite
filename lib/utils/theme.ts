@@ -25,6 +25,20 @@ export type SectionKey =
   | 'thankYou'
 
 // ---------------------------------------------------------------------------
+// Section Background
+// ---------------------------------------------------------------------------
+
+export interface SectionBackgroundConfig {
+  type: 'color' | 'image' | 'couple-photo' | 'cover-photo'
+  color?: string
+  imageUrl?: string
+  backgroundAttachment?: 'fixed' | 'scroll'
+  overlayColor?: string
+  overlayOpacity?: number
+  blurAmount?: number
+}
+
+// ---------------------------------------------------------------------------
 // ThemeConfig
 // ---------------------------------------------------------------------------
 
@@ -163,6 +177,9 @@ export interface ThemeConfig {
    */
   sectionHeaderStyle?: 'centered-serif' | 'ornament-line' | 'left-aligned'
 
+  // ── Section background ────────────────────────────────────────────────────
+  sectionBackgrounds?: Partial<Record<SectionKey, SectionBackgroundConfig>>
+
   // ── Section visibility toggles ────────────────────────────────────────────
   showCountdown?: boolean
   showLoveStory?: boolean
@@ -225,9 +242,19 @@ export function cardShapeRadius(shape: ThemeConfig['cardShape']): string {
   switch (shape) {
     case 'pill':    return '9999px'
     case 'sharp':   return '0px'
-    case 'arch':    return '50% 50% 0.5rem 0.5rem / 30% 30% 0.5rem 0.5rem'
+    case 'arch':    return '9999px 9999px 0.5rem 0.5rem'
     case 'rounded':
     default:        return '0.5rem'
+  }
+}
+
+export function innerCardRadius(shape: ThemeConfig['cardShape']): string {
+  switch (shape) {
+    case 'pill':    return '9999px'
+    case 'sharp':   return '0px'
+    case 'arch':    return '9999px 9999px 0.25rem 0.25rem'
+    case 'rounded':
+    default:        return '0.25rem'
   }
 }
 

@@ -1,5 +1,5 @@
 // Core Types for Digital Wedding Invitation SaaS
-import type { SectionKey } from '@/lib/utils/theme'
+import type { SectionKey, SectionBackgroundConfig } from '@/lib/utils/theme'
 
 export interface User {
   id: string
@@ -30,6 +30,7 @@ export interface GlobalSettings {
   whatsappTemplate: string
   quote?: string
   quoteAuthor?: string
+  sectionBackgrounds?: Partial<Record<SectionKey, SectionBackgroundConfig>>
 }
 
 export interface MusicConfig {

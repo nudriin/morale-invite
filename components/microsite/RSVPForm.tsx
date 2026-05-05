@@ -13,11 +13,12 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import type { ThemeConfig } from '@/lib/utils/theme'
 import { cardShapeRadius, cardBgStyle } from '@/lib/utils/theme'
+import SectionBackgroundWrapper from '@/components/microsite/SectionBackgroundWrapper'
 
 interface RSVPFormProps {
   invitationId: string
+  invitation?: Partial<import('@/lib/types').Invitation>
   theme?: ThemeConfig
 }
 
@@ -30,7 +31,7 @@ interface FormState {
 
 const initialState: FormState = { guestName: '', willAttend: '', guestCount: 1, message: '' }
 
-export default function RSVPForm({ invitationId, theme = {} }: RSVPFormProps) {
+export default function RSVPForm({ invitationId, invitation, theme = {} }: RSVPFormProps) {
   const [form, setForm]           = useState<FormState>(initialState)
   const [errors, setErrors]       = useState<Partial<Record<keyof FormState, string>>>({})
   const [isSubmitting, setSubmitting] = useState(false)
@@ -101,7 +102,13 @@ export default function RSVPForm({ invitationId, theme = {} }: RSVPFormProps) {
 
   if (isSuccess) {
     return (
-      <section className="py-20 px-6" aria-label="Konfirmasi kehadiran" style={{ backgroundColor: surface }}>
+      <SectionBackgroundWrapper
+        sectionKey="rsvp"
+        theme={theme}
+        invitation={invitation}
+        className="py-20 px-6"
+        ariaLabel="Konfirmasi kehadiran"
+      >
         <div className="max-w-lg mx-auto text-center space-y-4">
           <svg className="h-12 w-12 mx-auto" viewBox="0 0 24 24" fill="currentColor" style={{ color: primary }} aria-hidden="true">
             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -113,12 +120,18 @@ export default function RSVPForm({ invitationId, theme = {} }: RSVPFormProps) {
             Konfirmasi kehadiran Anda telah berhasil dikirim.
           </p>
         </div>
-      </section>
+      </SectionBackgroundWrapper>
     )
   }
 
   return (
-    <section className="py-20 px-6" aria-label="Konfirmasi kehadiran" style={{ backgroundColor: surface }}>
+    <SectionBackgroundWrapper
+      sectionKey="rsvp"
+      theme={theme}
+      invitation={invitation}
+      className="py-20 px-6"
+      ariaLabel="Konfirmasi kehadiran"
+    >
       <div className="max-w-xl mx-auto space-y-10">
 
         {/* Section header */}
@@ -136,7 +149,14 @@ export default function RSVPForm({ invitationId, theme = {} }: RSVPFormProps) {
         </div>
 
         {/* Form card */}
-        <div className="p-8 border" style={{ ...cardBg, borderRadius: cardRadius }}>
+        <div className="border relative" style={{ ...cardBg, padding: theme.cardShape === 'arch' ? '5rem 2rem 2rem' : '2rem', borderRadius: cardRadius }}>
+          {theme.cardShape === 'arch' && (
+            <div className="absolute top-8 left-1/2 -translate-x-1/2 text-center" aria-hidden="true" style={{ color: muted }}>
+              <svg className="w-6 h-6 mx-auto opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </div>
+          )}
           <form onSubmit={handleSubmit} noValidate className="space-y-6">
 
             {/* Name */}
@@ -216,6 +236,6 @@ export default function RSVPForm({ invitationId, theme = {} }: RSVPFormProps) {
           </form>
         </div>
       </div>
-    </section>
+    </SectionBackgroundWrapper>
   )
 }

@@ -22,9 +22,11 @@ import type { Gallery } from '@/lib/types'
 import type { ThemeConfig } from '@/lib/utils/theme'
 import { cardShapeRadius } from '@/lib/utils/theme'
 import SectionHeader from '@/components/microsite/SectionHeader'
+import SectionBackgroundWrapper from '@/components/microsite/SectionBackgroundWrapper'
 
 interface GallerySectionProps {
   galleries: Gallery[]
+  invitation?: Partial<import('@/lib/types').Invitation>
   theme?: ThemeConfig
 }
 
@@ -129,7 +131,7 @@ function PhotoGrid({ photos, layout, outline, primary, cardRadius, onOpen }: Pho
 
 // ── Main export ───────────────────────────────────────────────────────────────
 
-export default function GallerySection({ galleries, theme = {} }: GallerySectionProps) {
+export default function GallerySection({ galleries, invitation, theme = {} }: GallerySectionProps) {
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null)
 
   if (!galleries || galleries.length === 0) return null
@@ -151,7 +153,13 @@ export default function GallerySection({ galleries, theme = {} }: GallerySection
   const headerStyle = theme.sectionHeaderStyle ?? 'centered-serif'
 
   return (
-    <section className="py-14 px-5" aria-label="Galeri foto dan video" style={{ backgroundColor: container }}>
+    <SectionBackgroundWrapper
+      sectionKey="gallery"
+      theme={theme}
+      invitation={invitation}
+      className="py-14 px-5"
+      ariaLabel="Galeri foto dan video"
+    >
       <div className="max-w-sm mx-auto space-y-8">
 
         {/* Section header */}
@@ -222,6 +230,6 @@ export default function GallerySection({ galleries, theme = {} }: GallerySection
           </div>
         </div>
       )}
-    </section>
+    </SectionBackgroundWrapper>
   )
 }

@@ -11,6 +11,7 @@ import { createClient } from '@/lib/supabase/client'
 import type { Invitation, Comment } from '@/lib/types'
 import type { ThemeConfig } from '@/lib/utils/theme'
 import { cardShapeRadius, cardBgStyle } from '@/lib/utils/theme'
+import SectionBackgroundWrapper from '@/components/microsite/SectionBackgroundWrapper'
 
 interface CommentsSectionProps {
   invitation: Invitation
@@ -150,10 +151,12 @@ export default function CommentsSection({ invitation, theme = {} }: CommentsSect
   const cardBg     = cardBgStyle(theme.cardBackground, surfaceContainer, mutedColor, primary)
 
   return (
-    <section
+    <SectionBackgroundWrapper
+      sectionKey="comments"
+      theme={theme}
+      invitation={invitation}
       className="py-16 px-4"
-      aria-label="Ucapan dan doa"
-      style={{ backgroundColor: surface }}
+      ariaLabel="Ucapan dan doa"
     >
       <div className="max-w-2xl mx-auto">
         {/* Section header */}
@@ -179,7 +182,14 @@ export default function CommentsSection({ invitation, theme = {} }: CommentsSect
             </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} noValidate className="space-y-6 mb-10 border" style={{ ...cardBg, padding: '2rem', borderRadius: cardRadius }}>
+          <form onSubmit={handleSubmit} noValidate className="space-y-6 mb-10 border relative" style={{ ...cardBg, padding: theme.cardShape === 'arch' ? '5rem 2rem 2rem' : '2rem', borderRadius: cardRadius }}>
+            {theme.cardShape === 'arch' && (
+              <div className="absolute top-8 left-1/2 -translate-x-1/2 text-center" aria-hidden="true" style={{ color: mutedColor }}>
+                <svg className="w-6 h-6 mx-auto opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                </svg>
+              </div>
+            )}
             {/* Guest name */}
             <div>
               <label htmlFor="comment-guest-name" className="block text-xs tracking-widest uppercase mb-2" style={{ color: mutedColor, fontFamily: `"${body}", sans-serif` }}>
@@ -276,6 +286,6 @@ export default function CommentsSection({ invitation, theme = {} }: CommentsSect
           </div>
         )}
       </div>
-    </section>
+    </SectionBackgroundWrapper>
   )
 }

@@ -78,6 +78,8 @@ interface BuilderState {
   showGallery: boolean
   showCouple: boolean
   showThankYou: boolean
+  // Section Backgrounds
+  sectionBackgrounds: Partial<Record<SectionKey, import('@/lib/utils/theme').SectionBackgroundConfig>>
 }
 
 const DEFAULT_BUILDER: BuilderState = {
@@ -110,6 +112,7 @@ const DEFAULT_BUILDER: BuilderState = {
   showGallery: true,
   showCouple: true,
   showThankYou: true,
+  sectionBackgrounds: {},
 }
 
 // ---------------------------------------------------------------------------
@@ -147,6 +150,7 @@ function builderToConfig(b: BuilderState): ThemeConfig {
     showGallery: b.showGallery,
     showCouple: b.showCouple,
     showThankYou: b.showThankYou,
+    sectionBackgrounds: b.sectionBackgrounds && Object.keys(b.sectionBackgrounds).length > 0 ? b.sectionBackgrounds : undefined,
   }
 }
 
@@ -182,6 +186,7 @@ function configToBuilder(cfg: Record<string, unknown>): BuilderState {
     showGallery: c.showGallery ?? true,
     showCouple: c.showCouple ?? true,
     showThankYou: c.showThankYou ?? true,
+    sectionBackgrounds: c.sectionBackgrounds ?? {},
   }
 }
 
@@ -288,6 +293,29 @@ export default function AdminThemesClient({ initialThemes }: AdminThemesClientPr
   // Builder state
   const [configMode, setConfigMode] = useState<'builder' | 'json'>('builder')
   const [builder, setBuilder] = useState<BuilderState>(DEFAULT_BUILDER)
+  const [activeSectionBgTab, setActiveSectionBgTab] = useState<SectionKey>('couple')
+
+  // Helper to update a specific section's background config
+  function updateSectionBg(section: SectionKey, patch: Partial<import('@/lib/utils/theme').SectionBackgroundConfig>) {
+    setBuilder((prev) => {
+      const currentBg = prev.sectionBackgrounds[section] || { type: 'color' }
+      const nextBg = { ...currentBg, ...patch } as import('@/lib/utils/theme').SectionBackgroundConfig
+      const next = { ...prev, sectionBackgrounds: { ...prev.sectionBackgrounds, [section]: nextBg } }
+      setConfigText(JSON.stringify(builderToConfig(next), null, 2))
+      setConfigError(null)
+      return next
+    })
+  }
+  
+  function removeSectionBg(section: SectionKey) {
+    setBuilder((prev) => {
+      const { [section]: _, ...rest } = prev.sectionBackgrounds
+      const next = { ...prev, sectionBackgrounds: rest }
+      setConfigText(JSON.stringify(builderToConfig(next), null, 2))
+      setConfigError(null)
+      return next
+    })
+  }
 
   // -------------------------------------------------------------------------
   // Form handlers
@@ -730,6 +758,141 @@ export default function AdminThemesClient({ initialThemes }: AdminThemesClientPr
                       />
                       <span className="text-sm text-gray-700">Tampilkan Section Gift</span>
                     </label>
+                  </div>
+                </details>
+
+                {/* Background Section (Advanced) */}
+                <details className="rounded-lg border border-gray-200 overflow-hidden">
+                  <summary className="flex cursor-pointer items-center justify-between bg-gray-50 px-4 py-2.5 text-sm font-medium text-gray-700 select-none">
+                    Background per Section
+                    <svg className="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </summary>
+                  <div className="p-4 space-y-4">
+                    <p className="text-xs text-gray-500">
+                      Konfigurasi latar belakang dinamis (warna, gambar, efek blur, &amp; overlay) untuk setiap section secara spesifik. Override dari Global Style.
+                    </p>
+
+                    {/* Section Selector */}
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      {builder.sections.map((sec) => (
+                        <button
+                          key={sec}
+                          type="button"
+                          onClick={() => setActiveSectionBgTab(sec)}
+                          className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors border ${
+                            activeSectionBgTab === sec
+                              ? 'bg-rose-100 text-rose-700 border-rose-200'
+                              : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
+                          } ${builder.sectionBackgrounds[sec] ? 'ring-2 ring-offset-1 ring-rose-300' : ''}`}
+                        >
+                          {SECTION_LABELS[sec]}
+                          {builder.sectionBackgrounds[sec] && <span className="ml-1.5 inline-block w-1.5 h-1.5 rounded-full bg-rose-500" />}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="p-4 border border-rose-100 bg-rose-50/30 rounded-lg space-y-4 relative">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-semibold text-rose-800">
+                          Pengaturan: {SECTION_LABELS[activeSectionBgTab]}
+                        </h4>
+                        {builder.sectionBackgrounds[activeSectionBgTab] && (
+                          <button
+                            type="button"
+                            onClick={() => removeSectionBg(activeSectionBgTab)}
+                            className="text-xs text-rose-600 hover:text-rose-800 underline"
+                          >
+                            Hapus Kustomisasi
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="space-y-4">
+                        <SelectField
+                          id={`bg-type-${activeSectionBgTab}`}
+                          label="Tipe Background"
+                          value={builder.sectionBackgrounds[activeSectionBgTab]?.type || 'color'}
+                          onChange={(v) => updateSectionBg(activeSectionBgTab, { type: v as any })}
+                          options={[
+                            { value: 'color', label: 'Warna Solid' },
+                            { value: 'image', label: 'Gambar Kustom (URL)' },
+                            { value: 'couple-photo', label: 'Gambar Mempelai (Otomatis)' },
+                            { value: 'cover-photo', label: 'Gambar Cover (Otomatis)' },
+                          ]}
+                        />
+
+                        {(!builder.sectionBackgrounds[activeSectionBgTab]?.type || builder.sectionBackgrounds[activeSectionBgTab]?.type === 'color') && (
+                          <ColorField
+                            id={`bg-color-${activeSectionBgTab}`}
+                            label="Warna (Opsional)"
+                            value={builder.sectionBackgrounds[activeSectionBgTab]?.color || ''}
+                            onChange={(v) => updateSectionBg(activeSectionBgTab, { color: v })}
+                          />
+                        )}
+
+                        {builder.sectionBackgrounds[activeSectionBgTab]?.type === 'image' && (
+                          <div className="flex items-center gap-3">
+                            <label htmlFor={`bg-url-${activeSectionBgTab}`} className="w-36 text-xs text-gray-600 shrink-0">URL Gambar</label>
+                            <input
+                              id={`bg-url-${activeSectionBgTab}`}
+                              type="url"
+                              value={builder.sectionBackgrounds[activeSectionBgTab]?.imageUrl || ''}
+                              onChange={(e) => updateSectionBg(activeSectionBgTab, { imageUrl: e.target.value })}
+                              placeholder="https://..."
+                              className="flex-1 rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-rose-500"
+                            />
+                          </div>
+                        )}
+
+                        {(builder.sectionBackgrounds[activeSectionBgTab]?.type === 'image' || builder.sectionBackgrounds[activeSectionBgTab]?.type === 'couple-photo' || builder.sectionBackgrounds[activeSectionBgTab]?.type === 'cover-photo') && (
+                          <>
+                            <SelectField
+                              id={`bg-attachment-${activeSectionBgTab}`}
+                              label="Efek Scroll"
+                              value={builder.sectionBackgrounds[activeSectionBgTab]?.backgroundAttachment || 'scroll'}
+                              onChange={(v) => updateSectionBg(activeSectionBgTab, { backgroundAttachment: v as any })}
+                              options={[
+                                { value: 'scroll', label: 'Ikut Scroll (Normal)' },
+                                { value: 'fixed', label: 'Diam (Fixed / Parallax)' },
+                              ]}
+                            />
+
+                            <div className="flex items-center gap-3">
+                              <label className="w-36 text-xs text-gray-600 shrink-0">Efek Blur (px)</label>
+                              <input
+                                type="range"
+                                min="0" max="20" step="1"
+                                value={builder.sectionBackgrounds[activeSectionBgTab]?.blurAmount ?? 0}
+                                onChange={(e) => updateSectionBg(activeSectionBgTab, { blurAmount: parseInt(e.target.value) })}
+                                className="flex-1 accent-rose-600"
+                              />
+                              <span className="w-8 text-right text-xs tabular-nums">{builder.sectionBackgrounds[activeSectionBgTab]?.blurAmount ?? 0}px</span>
+                            </div>
+
+                            <ColorField
+                              id={`bg-overlay-color-${activeSectionBgTab}`}
+                              label="Warna Overlay"
+                              value={builder.sectionBackgrounds[activeSectionBgTab]?.overlayColor || '#000000'}
+                              onChange={(v) => updateSectionBg(activeSectionBgTab, { overlayColor: v })}
+                            />
+
+                            <div className="flex items-center gap-3">
+                              <label className="w-36 text-xs text-gray-600 shrink-0">Opasitas Overlay</label>
+                              <input
+                                type="range"
+                                min="0" max="1" step="0.05"
+                                value={builder.sectionBackgrounds[activeSectionBgTab]?.overlayOpacity ?? 0}
+                                onChange={(e) => updateSectionBg(activeSectionBgTab, { overlayOpacity: parseFloat(e.target.value) })}
+                                className="flex-1 accent-rose-600"
+                              />
+                              <span className="w-8 text-right text-xs tabular-nums">{builder.sectionBackgrounds[activeSectionBgTab]?.overlayOpacity ?? 0}</span>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </details>
 

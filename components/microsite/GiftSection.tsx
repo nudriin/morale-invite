@@ -21,9 +21,11 @@ import type { GiftAccount } from '@/lib/types'
 import type { ThemeConfig } from '@/lib/utils/theme'
 import { cardShapeRadius, cardBgStyle } from '@/lib/utils/theme'
 import SectionHeader from '@/components/microsite/SectionHeader'
+import SectionBackgroundWrapper from '@/components/microsite/SectionBackgroundWrapper'
 
 interface GiftSectionProps {
   giftAccounts: GiftAccount[]
+  invitation?: Partial<import('@/lib/types').Invitation>
   theme?: ThemeConfig
 }
 
@@ -269,7 +271,7 @@ function SimpleListItem({ account, primary, secondary, outline, text, muted, hea
 
 // ── Main export ───────────────────────────────────────────────────────────────
 
-export default function GiftSection({ giftAccounts, theme = {} }: GiftSectionProps) {
+export default function GiftSection({ giftAccounts, invitation, theme = {} }: GiftSectionProps) {
   if (!giftAccounts || giftAccounts.length === 0) return null
 
   const sorted = [...giftAccounts].sort((a, b) => a.displayOrder - b.displayOrder)
@@ -290,7 +292,13 @@ export default function GiftSection({ giftAccounts, theme = {} }: GiftSectionPro
   const headerStyle = theme.sectionHeaderStyle ?? 'centered-serif'
 
   return (
-    <section className="py-14 px-5" aria-label="Hadiah pernikahan" style={{ backgroundColor: surface }}>
+    <SectionBackgroundWrapper
+      sectionKey="gift"
+      theme={theme}
+      invitation={invitation}
+      className="py-14 px-5"
+      ariaLabel="Hadiah pernikahan"
+    >
       <div className="max-w-sm mx-auto space-y-8">
 
         {/* Section header */}
@@ -342,6 +350,6 @@ export default function GiftSection({ giftAccounts, theme = {} }: GiftSectionPro
           )}
         </div>
       </div>
-    </section>
+    </SectionBackgroundWrapper>
   )
 }

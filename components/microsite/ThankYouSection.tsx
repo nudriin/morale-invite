@@ -11,6 +11,7 @@
 import Image from 'next/image'
 import type { Invitation } from '@/lib/types'
 import type { ThemeConfig } from '@/lib/utils/theme'
+import SectionBackgroundWrapper from '@/components/microsite/SectionBackgroundWrapper'
 
 interface ThankYouSectionProps {
   invitation: Invitation
@@ -31,14 +32,17 @@ export default function ThankYouSection({ invitation, theme = {} }: ThankYouSect
     : `${primary}cc`
 
   return (
-    <section
+    <SectionBackgroundWrapper
+      sectionKey="closing"
+      theme={theme}
+      invitation={invitation}
       className="relative w-full overflow-hidden"
-      aria-label="Penutup undangan"
+      ariaLabel="Penutup undangan"
       style={{ minHeight: '85vh' }}
     >
-      {/* Background photo */}
-      {couplePhotoUrl ? (
-        <div className="absolute inset-0">
+      {/* Fallback to original behavior if no section background config is provided for 'closing' */}
+      {!theme?.sectionBackgrounds?.closing?.type && couplePhotoUrl && (
+        <div className="absolute inset-0 z-0">
           <Image
             src={couplePhotoUrl}
             alt={`Foto ${mempelai1Name} & ${mempelai2Name}`}
@@ -48,8 +52,9 @@ export default function ThankYouSection({ invitation, theme = {} }: ThankYouSect
           {/* Color overlay */}
           <div className="absolute inset-0" style={{ backgroundColor: overlayColor }} aria-hidden="true" />
         </div>
-      ) : (
-        <div className="absolute inset-0" style={{ backgroundColor: primary }} aria-hidden="true" />
+      )}
+      {!theme?.sectionBackgrounds?.closing?.type && !couplePhotoUrl && (
+        <div className="absolute inset-0 z-0" style={{ backgroundColor: primary }} aria-hidden="true" />
       )}
 
       {/* Wave at top — same color as previous section */}
@@ -135,6 +140,6 @@ export default function ThankYouSection({ invitation, theme = {} }: ThankYouSect
           </svg>
         </div>
       </div>
-    </section>
+    </SectionBackgroundWrapper>
   )
 }
