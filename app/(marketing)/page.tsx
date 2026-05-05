@@ -21,7 +21,7 @@ export default function LandingPage() {
       <nav className="border-b border-dmc-163/20 bg-cream/90 backdrop-blur-sm sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-6 lg:px-8 h-16 flex items-center justify-between">
           <span className="font-serif text-xl font-semibold tracking-wide text-accent-ink">
-            WeddingInvite
+            Morale Invite
           </span>
           <div className="flex items-center gap-6">
             <Link href="/login" className="text-sm tracking-wide text-accent-mid hover:text-accent-ink transition-colors">
@@ -272,7 +272,7 @@ export default function LandingPage() {
       <footer className="py-10 px-6 bg-cream border-t border-dmc-163/15">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <span className="font-serif text-base font-semibold tracking-wide text-accent-ink">
-            WeddingInvite
+            Morale Invite
           </span>
           <nav className="flex items-center gap-6" aria-label="Footer navigation">
             <Link href="/register" className="font-sans text-xs tracking-widest uppercase text-accent-mid hover:text-accent-ink transition-colors">
@@ -283,7 +283,7 @@ export default function LandingPage() {
             </Link>
           </nav>
           <p className="font-sans text-xs text-accent-mid/60">
-            &copy; {new Date().getFullYear()} WeddingInvite. Hak cipta dilindungi.
+            &copy; {new Date().getFullYear()} Morale Invite. Hak cipta dilindungi.
           </p>
         </div>
       </footer>
