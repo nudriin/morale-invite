@@ -33,7 +33,7 @@ export default function ThankYouSection({ invitation, theme = {} }: ThankYouSect
 
   return (
     <SectionBackgroundWrapper
-      sectionKey="closing"
+      sectionKey="thankYou"
       theme={theme}
       invitation={invitation}
       className="relative w-full overflow-hidden"
@@ -41,7 +41,7 @@ export default function ThankYouSection({ invitation, theme = {} }: ThankYouSect
       style={{ minHeight: '85vh' }}
     >
       {/* Fallback to original behavior if no section background config is provided for 'closing' */}
-      {!theme?.sectionBackgrounds?.closing?.type && couplePhotoUrl && (
+      {!theme?.sectionBackgrounds?.thankYou?.type && couplePhotoUrl && (
         <div className="absolute inset-0 z-0">
           <Image
             src={couplePhotoUrl}
@@ -53,7 +53,7 @@ export default function ThankYouSection({ invitation, theme = {} }: ThankYouSect
           <div className="absolute inset-0" style={{ backgroundColor: overlayColor }} aria-hidden="true" />
         </div>
       )}
-      {!theme?.sectionBackgrounds?.closing?.type && !couplePhotoUrl && (
+      {!theme?.sectionBackgrounds?.thankYou?.type && !couplePhotoUrl && (
         <div className="absolute inset-0 z-0" style={{ backgroundColor: primary }} aria-hidden="true" />
       )}
 

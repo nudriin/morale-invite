@@ -80,6 +80,11 @@ export interface Invitation {
   sectionOrder: SectionKey[] | null
   createdAt: string
   updatedAt: string
+  /** 
+   * Fetched galleries from the galleries table, injected at page level 
+   * for section backgrounds and components to consume.
+   */
+  galleries?: Gallery[]
 }
 
 export interface Event {

@@ -4,6 +4,7 @@ import GlobalSettingsForm from '@/components/forms/GlobalSettingsForm'
 import MusicConfigForm from '@/components/forms/MusicConfigForm'
 import CommentsSettingsForm from '@/components/forms/CommentsSettingsForm'
 import QuoteSettingsForm from '@/components/forms/QuoteSettingsForm'
+import SectionBackgroundsForm from '@/components/forms/SectionBackgroundsForm'
 import type { Invitation, GlobalSettings, MusicConfig, SocialMedia } from '@/lib/types'
 
 interface SettingsPageProps {
@@ -26,12 +27,28 @@ export default async function SettingsPage({ params }: SettingsPageProps) {
 
   const { data, error } = await supabase
     .from('invitations')
-    .select('*')
+    .select(`
+      *,
+      theme:themes (
+        config
+      )
+    `)
     .eq('id', invitationId)
     .eq('user_id', user.id)
     .maybeSingle()
 
   if (error || !data) notFound()
+
+  // Extract theme colors from config
+  const themeConfig = (data.theme?.config as Record<string, any>) || {}
+  const themeColors = {
+    primary: themeConfig.primaryColor,
+    secondary: themeConfig.secondaryColor,
+    accent: themeConfig.accentColor,
+    background: themeConfig.backgroundColor,
+    surface: themeConfig.surfaceColor,
+    text: themeConfig.textColor,
+  }
 
   const invitation: Invitation = {
     id: data.id,
@@ -44,7 +61,16 @@ export default async function SettingsPage({ params }: SettingsPageProps) {
     mempelai2Name: data.mempelai2_name,
     subtitle: data.subtitle,
     couplePhotoUrl: data.couple_photo_url,
+    mempelai1PhotoUrl: data.mempelai1_photo_url || null,
+    mempelai2PhotoUrl: data.mempelai2_photo_url || null,
+    mempelai1Parent: data.mempelai1_parent || null,
+    mempelai2Parent: data.mempelai2_parent || null,
+    mempelai1Instagram: data.mempelai1_instagram || null,
+    mempelai2Instagram: data.mempelai2_instagram || null,
+    mempelai1Role: data.mempelai1_role || 'Putri dari',
+    mempelai2Role: data.mempelai2_role || 'Putra dari',
     socialMedia: (data.social_media as SocialMedia) ?? {},
+    sectionOrder: data.section_order || null,
     settings: data.settings as GlobalSettings,
     musicConfig: data.music_config as MusicConfig,
     commentsEnabled: data.comments_enabled,
@@ -121,6 +147,24 @@ export default async function SettingsPage({ params }: SettingsPageProps) {
           <QuoteSettingsForm
             invitationId={invitationId}
             initialSettings={invitation.settings}
+          />
+        </div>
+      </div>
+
+      {/* Section Backgrounds Settings */}
+      <div>
+        <div className="mb-4">
+          <h2 className="text-lg font-semibold text-gray-900">Kustomisasi Background</h2>
+          <p className="mt-1 text-sm text-gray-500">
+            Timpa background bawaan tema untuk section tertentu sesuai selera Anda.
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-white shadow-sm border border-gray-100 p-6 sm:p-8">
+          <SectionBackgroundsForm
+            invitationId={invitationId}
+            initialSettings={invitation.settings}
+            themeColors={themeColors}
           />
         </div>
       </div>

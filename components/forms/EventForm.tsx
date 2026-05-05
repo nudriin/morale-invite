@@ -23,7 +23,7 @@ const eventFormSchema = z
     eventDate: z.string().min(1, 'Tanggal acara wajib diisi'),
     startTime: z.string().min(1, 'Waktu mulai wajib diisi'),
     endTime: z.string().min(1, 'Waktu selesai wajib diisi'),
-    timezone: z.string().default('Asia/Jakarta'),
+    timezone: z.string(),
     googleMapsLink: z
       .string()
       .optional()

@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import type { Theme } from '@/lib/types'
+import { storageService } from '@/lib/services/storage.service'
 import type { ThemeConfig, SectionKey } from '@/lib/utils/theme'
 import { DEFAULT_SECTION_ORDER } from '@/lib/utils/theme'
 
@@ -295,6 +296,10 @@ export default function AdminThemesClient({ initialThemes }: AdminThemesClientPr
   const [builder, setBuilder] = useState<BuilderState>(DEFAULT_BUILDER)
   const [activeSectionBgTab, setActiveSectionBgTab] = useState<SectionKey>('couple')
 
+  // Image Upload States
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [isUploadingBg, setIsUploadingBg] = useState(false)
+  const [uploadErrorBg, setUploadErrorBg] = useState<string | null>(null)
   // Helper to update a specific section's background config
   function updateSectionBg(section: SectionKey, patch: Partial<import('@/lib/utils/theme').SectionBackgroundConfig>) {
     setBuilder((prev) => {
@@ -410,6 +415,24 @@ export default function AdminThemesClient({ initialThemes }: AdminThemesClientPr
         return s
       }),
     })
+  }
+
+  const handleBgImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    setIsUploadingBg(true)
+    setUploadErrorBg(null)
+
+    try {
+      const result = await storageService.uploadImage(file, 'cover-images', 'admin', 'theme-defaults')
+      if (result.error) throw new Error(result.error)
+      if (result.data) updateSectionBg(activeSectionBgTab, { imageUrl: result.data })
+    } catch (error: any) {
+      setUploadErrorBg(error.message || 'Gagal mengunggah gambar')
+    } finally {
+      setIsUploadingBg(false)
+    }
   }
 
   async function handleSave() {
@@ -817,9 +840,10 @@ export default function AdminThemesClient({ initialThemes }: AdminThemesClientPr
                           onChange={(v) => updateSectionBg(activeSectionBgTab, { type: v as any })}
                           options={[
                             { value: 'color', label: 'Warna Solid' },
-                            { value: 'image', label: 'Gambar Kustom (URL)' },
+                            { value: 'image', label: 'Gambar Kustom' },
                             { value: 'couple-photo', label: 'Gambar Mempelai (Otomatis)' },
                             { value: 'cover-photo', label: 'Gambar Cover (Otomatis)' },
+                            { value: 'gallery-slideshow', label: 'Slideshow Galeri (Otomatis)' },
                           ]}
                         />
 
@@ -833,20 +857,48 @@ export default function AdminThemesClient({ initialThemes }: AdminThemesClientPr
                         )}
 
                         {builder.sectionBackgrounds[activeSectionBgTab]?.type === 'image' && (
-                          <div className="flex items-center gap-3">
-                            <label htmlFor={`bg-url-${activeSectionBgTab}`} className="w-36 text-xs text-gray-600 shrink-0">URL Gambar</label>
-                            <input
-                              id={`bg-url-${activeSectionBgTab}`}
-                              type="url"
-                              value={builder.sectionBackgrounds[activeSectionBgTab]?.imageUrl || ''}
-                              onChange={(e) => updateSectionBg(activeSectionBgTab, { imageUrl: e.target.value })}
-                              placeholder="https://..."
-                              className="flex-1 rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-rose-500"
-                            />
+                          <div className="flex flex-col sm:flex-row sm:items-start gap-3">
+                            <label className="w-36 text-xs text-gray-600 shrink-0 mt-2">Gambar Background</label>
+                            <div className="flex-1 flex flex-col gap-2">
+                              <div className="flex items-center gap-2">
+                                <input
+                                  type="url"
+                                  value={builder.sectionBackgrounds[activeSectionBgTab]?.imageUrl || ''}
+                                  onChange={(e) => updateSectionBg(activeSectionBgTab, { imageUrl: e.target.value })}
+                                  placeholder="Atau masukkan URL gambar (https://...)"
+                                  className="flex-1 rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-rose-500"
+                                />
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={handleBgImageUpload}
+                                  className="hidden"
+                                  ref={fileInputRef}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => fileInputRef.current?.click()}
+                                  disabled={isUploadingBg}
+                                  className="shrink-0 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-lg text-sm transition-colors disabled:opacity-50"
+                                >
+                                  {isUploadingBg ? 'Mengunggah...' : 'Upload File'}
+                                </button>
+                              </div>
+                              {uploadErrorBg && <p className="text-xs text-red-500">{uploadErrorBg}</p>}
+                              {builder.sectionBackgrounds[activeSectionBgTab]?.imageUrl && (
+                                <div className="mt-2 w-32 h-20 rounded border border-gray-200 overflow-hidden relative">
+                                  <img 
+                                    src={builder.sectionBackgrounds[activeSectionBgTab]?.imageUrl} 
+                                    alt="Preview" 
+                                    className="object-cover w-full h-full"
+                                  />
+                                </div>
+                              )}
+                            </div>
                           </div>
                         )}
 
-                        {(builder.sectionBackgrounds[activeSectionBgTab]?.type === 'image' || builder.sectionBackgrounds[activeSectionBgTab]?.type === 'couple-photo' || builder.sectionBackgrounds[activeSectionBgTab]?.type === 'cover-photo') && (
+                        {(builder.sectionBackgrounds[activeSectionBgTab]?.type === 'image' || builder.sectionBackgrounds[activeSectionBgTab]?.type === 'couple-photo' || builder.sectionBackgrounds[activeSectionBgTab]?.type === 'cover-photo' || builder.sectionBackgrounds[activeSectionBgTab]?.type === 'gallery-slideshow') && (
                           <>
                             <SelectField
                               id={`bg-attachment-${activeSectionBgTab}`}
@@ -889,8 +941,60 @@ export default function AdminThemesClient({ initialThemes }: AdminThemesClientPr
                               />
                               <span className="w-8 text-right text-xs tabular-nums">{builder.sectionBackgrounds[activeSectionBgTab]?.overlayOpacity ?? 0}</span>
                             </div>
+
+                            {builder.sectionBackgrounds[activeSectionBgTab]?.type === 'gallery-slideshow' && (
+                              <div className="flex items-center gap-3 mt-4">
+                                <label className="w-36 text-xs text-gray-600 shrink-0">Durasi Slideshow (Detik)</label>
+                                <input
+                                  type="range"
+                                  min="1" max="10" step="1"
+                                  value={(builder.sectionBackgrounds[activeSectionBgTab]?.slideshowInterval ?? 3000) / 1000}
+                                  onChange={(e) => updateSectionBg(activeSectionBgTab, { slideshowInterval: parseInt(e.target.value) * 1000 })}
+                                  className="flex-1 accent-rose-600"
+                                />
+                                <span className="w-8 text-right text-xs tabular-nums">{(builder.sectionBackgrounds[activeSectionBgTab]?.slideshowInterval ?? 3000) / 1000}s</span>
+                              </div>
+                            )}
                           </>
                         )}
+                        <div className="pt-4 mt-4 border-t border-rose-100">
+                          <h5 className="text-xs font-semibold text-gray-700 mb-3">Pemisah Section (Dividers)</h5>
+                          <div className="space-y-4">
+                            <SelectField
+                              id={`bg-div-top-${activeSectionBgTab}`}
+                              label="Pemisah Atas"
+                              value={builder.sectionBackgrounds[activeSectionBgTab]?.dividerTop || 'none'}
+                              onChange={(v) => updateSectionBg(activeSectionBgTab, { dividerTop: v as any })}
+                              options={[
+                                { value: 'none', label: 'Tidak Ada' },
+                                { value: 'wave', label: 'Gelombang (Wave)' },
+                                { value: 'arch', label: 'Lengkungan (Arch)' },
+                                { value: 'slant', label: 'Miring (Slant)' },
+                              ]}
+                            />
+                            <SelectField
+                              id={`bg-div-bot-${activeSectionBgTab}`}
+                              label="Pemisah Bawah"
+                              value={builder.sectionBackgrounds[activeSectionBgTab]?.dividerBottom || 'none'}
+                              onChange={(v) => updateSectionBg(activeSectionBgTab, { dividerBottom: v as any })}
+                              options={[
+                                { value: 'none', label: 'Tidak Ada' },
+                                { value: 'wave', label: 'Gelombang (Wave)' },
+                                { value: 'arch', label: 'Lengkungan (Arch)' },
+                                { value: 'slant', label: 'Miring (Slant)' },
+                              ]}
+                            />
+                            {((builder.sectionBackgrounds[activeSectionBgTab]?.dividerTop && builder.sectionBackgrounds[activeSectionBgTab]?.dividerTop !== 'none') || 
+                              (builder.sectionBackgrounds[activeSectionBgTab]?.dividerBottom && builder.sectionBackgrounds[activeSectionBgTab]?.dividerBottom !== 'none')) && (
+                              <ColorField
+                                id={`bg-div-color-${activeSectionBgTab}`}
+                                label="Warna Pemisah"
+                                value={builder.sectionBackgrounds[activeSectionBgTab]?.dividerColor || '#ffffff'}
+                                onChange={(v) => updateSectionBg(activeSectionBgTab, { dividerColor: v })}
+                              />
+                            )}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>

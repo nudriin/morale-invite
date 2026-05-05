@@ -86,7 +86,7 @@ function TimelineDot({ secondary, surface }: { secondary: string; surface: strin
   return (
     <div
       className="w-3 h-3 rounded-full ring-4 flex-shrink-0"
-      style={{ backgroundColor: secondary, ringColor: surface }}
+      style={{ backgroundColor: secondary, boxShadow: `0 0 0 4px ${surface}` }}
       aria-hidden="true"
     />
   )
@@ -94,7 +94,7 @@ function TimelineDot({ secondary, surface }: { secondary: string; surface: strin
 
 // ── Style: alternating (default) ──────────────────────────────────────────
 
-function AlternatingTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof useColors> }) {
+function AlternatingTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof getColors> }) {
   const { primary, secondary, surface, container, outline, muted, heading, body, cardRadius, innerRadius, cardBg } = colors
   return (
     <div className="relative">
@@ -127,7 +127,7 @@ function AlternatingTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: 
 
 // ── Style: left-aligned ───────────────────────────────────────────────────
 
-function LeftAlignedTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof useColors> }) {
+function LeftAlignedTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof getColors> }) {
   const { primary, secondary, surface, container, outline, muted, heading, body, cardRadius, innerRadius, cardBg } = colors
   return (
     <div className="relative pl-8">
@@ -146,7 +146,7 @@ function LeftAlignedTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: 
 
 // ── Style: centered-dots ──────────────────────────────────────────────────
 
-function CenteredDotsTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof useColors> }) {
+function CenteredDotsTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof getColors> }) {
   const { primary, secondary, surface, container, outline, muted, heading, body, cardRadius, innerRadius, cardBg } = colors
   const bgStyle = cardBg ?? { backgroundColor: container, border: `1px solid ${outline}30` }
   return (
@@ -177,7 +177,7 @@ function CenteredDotsTimeline({ sorted, colors }: { sorted: LoveStory[]; colors:
 
 // ── Style: cards-only ─────────────────────────────────────────────────────
 
-function CardsOnlyTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof useColors> }) {
+function CardsOnlyTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof getColors> }) {
   const { primary, secondary, container, outline, muted, heading, body, cardRadius, innerRadius, cardBg } = colors
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -193,7 +193,7 @@ function CardsOnlyTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: Re
 // ── Style: top-dot (Ivory Silk / mobile-first) ────────────────────────────
 // Single column, dot sits above each card, connected by a thin vertical line.
 
-function TopDotTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof useColors> }) {
+function TopDotTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof getColors> }) {
   const { primary, secondary, surface, container, outline, muted, heading, body, cardRadius, cardBg } = colors
   const bgStyle = cardBg ?? { backgroundColor: container, border: `1px solid ${outline}30` }
   return (
@@ -224,7 +224,7 @@ function TopDotTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: Retur
   )
 }// ── Color extraction helper ───────────────────────────────────────────────
 
-function useColors(theme: ThemeConfig) {
+function getColors(theme: ThemeConfig) {
   const container = theme.surfaceContainerColor ?? '#f0eee9'
   const outline   = theme.outlineColor          ?? '#c7c7bb'
   const primary   = theme.primaryColor          ?? '#424b2e'
@@ -254,7 +254,7 @@ export default function LoveStorySection({ loveStories, invitation, theme = {}, 
     return d !== 0 ? d : a.displayOrder - b.displayOrder
   })
 
-  const colors = useColors(theme)
+  const colors = getColors(theme)
   const { primary, secondary, surface, muted, heading, body } = colors
 
   const quoteText   = settings?.quote       ?? 'Dua jiwa namun satu pikiran, dua hati yang berdetak sebagai satu.'

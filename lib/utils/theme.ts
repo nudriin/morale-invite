@@ -29,13 +29,22 @@ export type SectionKey =
 // ---------------------------------------------------------------------------
 
 export interface SectionBackgroundConfig {
-  type: 'color' | 'image' | 'couple-photo' | 'cover-photo'
+  type: 'color' | 'image' | 'couple-photo' | 'cover-photo' | 'gallery-slideshow'
   color?: string
   imageUrl?: string
   backgroundAttachment?: 'fixed' | 'scroll'
   overlayColor?: string
   overlayOpacity?: number
   blurAmount?: number
+  
+  // Dividers
+  dividerTop?: 'none' | 'wave' | 'arch' | 'slant'
+  dividerBottom?: 'none' | 'wave' | 'arch' | 'slant'
+  dividerColor?: string
+  /**
+   * Interval for gallery-slideshow in milliseconds (default: 3000)
+   */
+  slideshowInterval?: number
 }
 
 // ---------------------------------------------------------------------------

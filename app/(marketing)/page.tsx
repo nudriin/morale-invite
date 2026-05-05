@@ -128,8 +128,57 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ── Available Templates ────────────────────────────────────────── */}
+      <section className="py-24 px-6 bg-ivory" aria-labelledby="templates-heading">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-16">
+            <p className="font-sans text-xs tracking-[0.3em] uppercase text-accent mb-3">Pilihan Desain</p>
+            <h2 id="templates-heading" className="font-serif text-4xl sm:text-5xl font-light text-accent-ink">
+              Template Tersedia
+            </h2>
+            <div className="flex items-center justify-center gap-3 mt-5" aria-hidden="true">
+              <div className="h-px w-12 bg-accent/30" />
+              <div className="h-1.5 w-1.5 rounded-full bg-accent/50" />
+              <div className="h-px w-12 bg-accent/30" />
+            </div>
+            <p className="font-sans text-sm text-accent-mid mt-6 max-w-2xl mx-auto">
+              Jelajahi berbagai pilihan desain undangan digital yang kami sediakan. 
+              Setiap template dapat disesuaikan dengan warna, font, dan konten Anda sendiri.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {demoTemplates.map((template) => (
+              <div key={template.slug} className="group relative overflow-hidden bg-cream border border-dmc-163/15 transition-transform hover:-translate-y-1">
+                <div className="aspect-[4/5] overflow-hidden bg-dmc-163/10 relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={template.thumbnail}
+                    alt={`Template ${template.title}`}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-accent-ink/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                    <Link
+                      href={`/${template.slug}`}
+                      className="bg-cream px-6 py-3 font-sans text-xs tracking-widest uppercase text-accent-ink hover:bg-ivory transition-colors"
+                      target="_blank"
+                    >
+                      Lihat Demo
+                    </Link>
+                  </div>
+                </div>
+                <div className="p-6 text-center border-t border-dmc-163/15">
+                  <h3 className="font-serif text-xl text-accent-ink mb-1">{template.title}</h3>
+                  <p className="font-sans text-xs text-accent-mid uppercase tracking-wider">{template.category}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ── Testimonials ───────────────────────────────────────────────── */}
-      <section className="py-24 px-6 bg-ivory" aria-labelledby="testimonials-heading">
+      <section className="py-24 px-6 bg-cream" aria-labelledby="testimonials-heading">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
             <p className="font-sans text-xs tracking-[0.3em] uppercase text-accent mb-3">Kata Mereka</p>
@@ -289,4 +338,13 @@ const freePlanFeatures = [
   'Musik latar',
   '1 tema gratis',
   'Tanpa batas waktu',
+]
+
+const demoTemplates = [
+  { slug: 'demo-elegan', title: 'Elegan', category: 'Classic', thumbnail: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80' },
+  { slug: 'demo-rustic', title: 'Rustic', category: 'Modern', thumbnail: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=800&q=80' },
+  { slug: 'demo-floral', title: 'Floral', category: 'Romantic', thumbnail: 'https://images.unsplash.com/photo-1456455110432-8417e25fb8ea?auto=format&fit=crop&w=800&q=80' },
+  { slug: 'demo-minimalist', title: 'Minimalist', category: 'Modern', thumbnail: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80' },
+  { slug: 'demo-dark', title: 'Dark Elegance', category: 'Premium', thumbnail: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=800&q=80' },
+  { slug: 'demo-ocean', title: 'Ocean Breeze', category: 'Tropical', thumbnail: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80' },
 ]

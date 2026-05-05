@@ -133,7 +133,7 @@ function MapsButton({ href, name, primary, body, radius }: {
 
 function CardCentered({ sorted, tokens, cardRadius, cardBg }: {
   sorted: Event[]
-  tokens: ReturnType<typeof useTokens>
+  tokens: ReturnType<typeof getTokens>
   cardRadius: string
   cardBg: React.CSSProperties
 }) {
@@ -194,7 +194,7 @@ function CardCentered({ sorted, tokens, cardRadius, cardBg }: {
 
 function TimelineLeft({ sorted, tokens, cardRadius, cardBg }: {
   sorted: Event[]
-  tokens: ReturnType<typeof useTokens>
+  tokens: ReturnType<typeof getTokens>
   cardRadius: string
   cardBg: React.CSSProperties
 }) {
@@ -247,7 +247,7 @@ function TimelineLeft({ sorted, tokens, cardRadius, cardBg }: {
 
 function MinimalList({ sorted, tokens }: {
   sorted: Event[]
-  tokens: ReturnType<typeof useTokens>
+  tokens: ReturnType<typeof getTokens>
 }) {
   const { primary, secondary, surface, text, muted, outline, heading, body } = tokens
   return (
@@ -290,7 +290,7 @@ function MinimalList({ sorted, tokens }: {
 
 function SplitDate({ sorted, tokens, cardRadius, cardBg }: {
   sorted: Event[]
-  tokens: ReturnType<typeof useTokens>
+  tokens: ReturnType<typeof getTokens>
   cardRadius: string
   cardBg: React.CSSProperties
 }) {
@@ -356,7 +356,7 @@ function SplitDate({ sorted, tokens, cardRadius, cardBg }: {
 
 // ── Token helper ──────────────────────────────────────────────────────────────
 
-function useTokens(theme: ThemeConfig) {
+function getTokens(theme: ThemeConfig) {
   return {
     primary:   theme.primaryColor          ?? '#424b2e',
     secondary: theme.secondaryColor        ?? '#735a35',
@@ -376,7 +376,7 @@ export default function EventsSection({ events, invitation, theme = {} }: Events
   if (!events || events.length === 0) return null
 
   const sorted = [...events].sort((a, b) => a.displayOrder - b.displayOrder)
-  const tokens = useTokens(theme)
+  const tokens = getTokens(theme)
   const { primary, secondary, surface, container, muted, outline, heading, body } = tokens
 
   const eventsStyle  = theme.eventsStyle  ?? 'card-centered'

@@ -27,7 +27,7 @@ interface CoupleSectionProps {
 
 // ── Shared color/font extraction ──────────────────────────────────────────────
 
-function useThemeTokens(theme: ThemeConfig) {
+function getThemeTokens(theme: ThemeConfig) {
   return {
     primary:   theme.primaryColor          ?? '#424b2e',
     secondary: theme.secondaryColor        ?? '#735a35',
@@ -58,7 +58,7 @@ function InstagramHandle({ handle, bodyFont, color }: { handle: string; bodyFont
 
 // ── Variant: pill-cards ───────────────────────────────────────────────────────
 
-function PillCards({ invitation, tokens, cardBg }: { invitation: Invitation; tokens: ReturnType<typeof useThemeTokens>; cardBg: React.CSSProperties }) {
+function PillCards({ invitation, tokens, cardBg }: { invitation: Invitation; tokens: ReturnType<typeof getThemeTokens>; cardBg: React.CSSProperties }) {
   const { mempelai1Name, mempelai2Name, couplePhotoUrl, mempelai1PhotoUrl, mempelai2PhotoUrl,
           mempelai1Parent, mempelai2Parent, mempelai1Instagram, mempelai2Instagram,
           mempelai1Role, mempelai2Role } = invitation
@@ -136,7 +136,7 @@ function PillCards({ invitation, tokens, cardBg }: { invitation: Invitation; tok
 
 // ── Variant: portrait-row ─────────────────────────────────────────────────────
 
-function PortraitRow({ invitation, tokens, cardRadius, cardBg }: { invitation: Invitation; tokens: ReturnType<typeof useThemeTokens>; cardRadius: string; cardBg: React.CSSProperties }) {
+function PortraitRow({ invitation, tokens, cardRadius, cardBg }: { invitation: Invitation; tokens: ReturnType<typeof getThemeTokens>; cardRadius: string; cardBg: React.CSSProperties }) {
   const { mempelai1Name, mempelai2Name, couplePhotoUrl, mempelai1PhotoUrl, mempelai2PhotoUrl,
           mempelai1Parent, mempelai2Parent, mempelai1Instagram, mempelai2Instagram,
           mempelai1Role, mempelai2Role } = invitation
@@ -185,7 +185,7 @@ function PortraitRow({ invitation, tokens, cardRadius, cardBg }: { invitation: I
 
 // ── Variant: stacked-center ───────────────────────────────────────────────────
 
-function StackedCenter({ invitation, tokens, cardRadius }: { invitation: Invitation; tokens: ReturnType<typeof useThemeTokens>; cardRadius: string }) {
+function StackedCenter({ invitation, tokens, cardRadius }: { invitation: Invitation; tokens: ReturnType<typeof getThemeTokens>; cardRadius: string }) {
   const { mempelai1Name, mempelai2Name, couplePhotoUrl, mempelai1PhotoUrl, mempelai2PhotoUrl,
           mempelai1Parent, mempelai2Parent, mempelai1Instagram, mempelai2Instagram,
           mempelai1Role, mempelai2Role } = invitation
@@ -242,7 +242,7 @@ function StackedCenter({ invitation, tokens, cardRadius }: { invitation: Invitat
 
 // ── Variant: horizontal-card ──────────────────────────────────────────────────
 
-function HorizontalCard({ invitation, tokens, cardRadius, cardBg }: { invitation: Invitation; tokens: ReturnType<typeof useThemeTokens>; cardRadius: string; cardBg: React.CSSProperties }) {
+function HorizontalCard({ invitation, tokens, cardRadius, cardBg }: { invitation: Invitation; tokens: ReturnType<typeof getThemeTokens>; cardRadius: string; cardBg: React.CSSProperties }) {
   const { mempelai1Name, mempelai2Name, couplePhotoUrl, mempelai1PhotoUrl, mempelai2PhotoUrl,
           mempelai1Parent, mempelai2Parent, mempelai1Instagram, mempelai2Instagram,
           mempelai1Role, mempelai2Role } = invitation
@@ -303,7 +303,7 @@ function HorizontalCard({ invitation, tokens, cardRadius, cardBg }: { invitation
 // ── Main export ───────────────────────────────────────────────────────────────
 
 export default function CoupleSection({ invitation, theme = {} }: CoupleSectionProps) {
-  const tokens = useThemeTokens(theme)
+  const tokens = getThemeTokens(theme)
   const { primary, secondary, surface, container, text, muted, outline, heading, body } = tokens
 
   const coupleStyle = theme.coupleStyle ?? 'pill-cards'

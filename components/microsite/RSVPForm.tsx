@@ -15,6 +15,7 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { cardShapeRadius, cardBgStyle } from '@/lib/utils/theme'
 import SectionBackgroundWrapper from '@/components/microsite/SectionBackgroundWrapper'
+import type { ThemeConfig } from '@/lib/utils/theme'
 
 interface RSVPFormProps {
   invitationId: string
