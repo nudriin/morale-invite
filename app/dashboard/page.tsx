@@ -107,25 +107,14 @@ export default async function DashboardPage() {
 
 function EmptyState() {
   return (
-    <div className="rounded-2xl border-2 border-dashed border-gray-200 bg-white py-16 text-center">
-      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-rose-50">
-        <svg
-          className="h-7 w-7 text-rose-400"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.5}
-            d="M12 4v16m8-8H4"
-          />
+    <div className="border-2 border-dashed border-dmc-163/20 bg-cream py-16 text-center">
+      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center bg-accent-light border border-accent/20">
+        <svg className="h-7 w-7 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v16m8-8H4" />
         </svg>
       </div>
-      <h2 className="text-base font-semibold text-gray-900">Belum ada undangan</h2>
-      <p className="mt-1 text-sm text-gray-500">
+      <h2 className="font-serif text-lg font-medium text-accent-ink">Belum ada undangan</h2>
+      <p className="mt-1 text-sm text-accent-mid">
         Klik tombol &ldquo;Buat Undangan Baru&rdquo; untuk memulai.
       </p>
     </div>
@@ -137,23 +126,23 @@ function InvitationCard({ invitation }: { invitation: Invitation }) {
   const editorUrl = `/dashboard/editor/${invitation.id}`
 
   return (
-    <li className="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-5 py-4 shadow-sm hover:shadow-md transition-shadow">
+    <li className="flex items-center justify-between border border-dmc-163/15 bg-cream px-5 py-4 hover:bg-ivory transition-colors">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-base font-semibold text-gray-900">{invitation.title}</p>
-        <p className="mt-0.5 truncate text-sm text-gray-500">
-          <span className="text-gray-400">domain.com/</span>
-          <span className="font-medium text-gray-600">{invitation.slug}</span>
+        <p className="truncate font-serif text-base font-medium text-accent-ink">{invitation.title}</p>
+        <p className="mt-0.5 truncate text-sm text-accent-mid">
+          <span className="text-accent-mid/50">domain.com/</span>
+          <span className="font-medium text-accent">{invitation.slug}</span>
         </p>
       </div>
 
       <div className="ml-4 flex flex-shrink-0 items-center gap-2">
         {/* Published badge */}
         {invitation.isPublished ? (
-          <span className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-700">
+          <span className="inline-flex items-center border border-accent/20 bg-accent-light px-2.5 py-0.5 text-xs font-medium text-accent-dark">
             Aktif
           </span>
         ) : (
-          <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+          <span className="inline-flex items-center border border-dmc-163/15 bg-dmc-747/20 px-2.5 py-0.5 text-xs font-medium text-accent-mid">
             Draft
           </span>
         )}
@@ -163,7 +152,7 @@ function InvitationCard({ invitation }: { invitation: Invitation }) {
           href={micrositeUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-rose-500 transition-colors"
+          className="border border-dmc-163/20 px-3 py-1.5 text-xs font-medium text-accent-mid hover:bg-accent-light/40 hover:text-accent-ink focus:outline-none focus:ring-2 focus:ring-accent transition-colors"
           aria-label={`Lihat microsite ${invitation.title}`}
         >
           Lihat
@@ -172,7 +161,7 @@ function InvitationCard({ invitation }: { invitation: Invitation }) {
         {/* Edit link */}
         <Link
           href={editorUrl}
-          className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-1 transition-colors"
+          className="bg-accent-ink px-3 py-1.5 text-xs font-medium text-cream hover:bg-accent-dark focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-1 transition-colors"
           aria-label={`Edit undangan ${invitation.title}`}
         >
           Edit

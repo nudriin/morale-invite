@@ -18,7 +18,7 @@ export default function DashboardShell({ userEmail, children }: DashboardShellPr
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-ivory">
       {/* Sidebar */}
       <DashboardSidebar
         userEmail={userEmail}
@@ -29,15 +29,15 @@ export default function DashboardShell({ userEmail, children }: DashboardShellPr
       {/* Main content area — offset by sidebar width on desktop */}
       <div className="lg:pl-64 flex flex-col min-h-screen">
         {/* Mobile top bar */}
-        <header className="lg:hidden sticky top-0 z-20 bg-white border-b border-gray-200 flex items-center h-14 px-4 gap-3">
+        <header className="lg:hidden sticky top-0 z-20 bg-cream border-b border-dmc-163/20 flex items-center h-14 px-4 gap-3">
           <button
             onClick={() => setMobileSidebarOpen(true)}
-            className="p-2 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-rose-500"
+            className="p-2 text-accent-mid hover:text-accent-ink hover:bg-accent-light/30 focus:outline-none focus:ring-2 focus:ring-accent"
             aria-label="Open sidebar"
           >
             <Menu className="w-5 h-5" aria-hidden="true" />
           </button>
-          <span className="text-base font-semibold text-rose-600">WeddingInvite</span>
+          <span className="font-serif text-base font-semibold tracking-wide text-accent-ink">WeddingInvite</span>
         </header>
 
         {/* Page content */}

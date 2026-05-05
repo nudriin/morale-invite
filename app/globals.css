@@ -4,17 +4,32 @@
 
 :root {
   --background: #faf8f5;
-  --foreground: #1c1917;
+  --foreground: #0f3d2e;
 
   /* Classic serif palette */
-  --cream:   #faf8f5;
-  --ivory:   #f5f0e8;
-  --gold:    #b8975a;
-  --gold-light: #d4b483;
-  --rose:    #9f4f5a;
-  --rose-dark: #7d3a44;
-  --charcoal: #2c2825;
-  --muted:   #7a7068;
+  --cream:        #faf8f5;
+  --ivory:        #f0f7f4;
+
+  /* DMC green palette */
+  --dmc-747:      #d4eee8;   /* Very Light Sky Blue   */
+  --dmc-503:      #7ab5a0;   /* Medium Blue Green     */
+  --dmc-163:      #4a8c72;   /* Medium Celadon Green  */
+  --dmc-561:      #1e6b52;   /* Very Dark Jade        */
+  --dmc-319:      #1a5c3a;   /* Very Dark Pistachio   */
+  --dmc-500:      #0f3d2e;   /* Very Dark Blue Green  */
+
+  /* Semantic aliases */
+  --accent-light: var(--dmc-747);
+  --accent-mid:   var(--dmc-503);
+  --accent:       var(--dmc-163);
+  --accent-dark:  var(--dmc-561);
+  --accent-deep:  var(--dmc-319);
+  --accent-ink:   var(--dmc-500);
+
+  --gold:         #b8975a;
+  --gold-light:   #d4b483;
+  --charcoal:     var(--dmc-500);
+  --muted:        var(--dmc-503);
 }
 
 body {
@@ -40,14 +55,5 @@ h1, h2, h3, h4, h5, h6 {
 
   .font-sans-body {
     font-family: var(--font-lato), system-ui, sans-serif;
-  }
-
-  /* Ornamental divider */
-  .ornament::before,
-  .ornament::after {
-    content: '—';
-    margin: 0 0.5rem;
-    color: var(--gold);
-    opacity: 0.7;
   }
 }

@@ -11,25 +11,41 @@ const config: Config = {
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
-        cream: "var(--cream)",
-        ivory: "var(--ivory)",
+        cream:  "var(--cream)",
+        ivory:  "var(--ivory)",
         gold: {
           DEFAULT: "var(--gold)",
-          light: "var(--gold-light)",
-        },
-        brand: {
-          DEFAULT: "var(--rose)",
-          dark: "var(--rose-dark)",
+          light:   "var(--gold-light)",
         },
         charcoal: "var(--charcoal)",
-        muted: "var(--muted)",
+        muted:    "var(--muted)",
+
+        /* DMC green palette — use directly in classes */
+        dmc: {
+          747: "var(--dmc-747)",
+          503: "var(--dmc-503)",
+          163: "var(--dmc-163)",
+          561: "var(--dmc-561)",
+          319: "var(--dmc-319)",
+          500: "var(--dmc-500)",
+        },
+
+        /* Semantic accent shorthands */
+        accent: {
+          light: "var(--accent-light)",
+          mid:   "var(--accent-mid)",
+          DEFAULT: "var(--accent)",
+          dark:  "var(--accent-dark)",
+          deep:  "var(--accent-deep)",
+          ink:   "var(--accent-ink)",
+        },
       },
       fontFamily: {
         serif: ["var(--font-cormorant)", "Georgia", "Times New Roman", "serif"],
-        sans: ["var(--font-lato)", "system-ui", "sans-serif"],
+        sans:  ["var(--font-lato)", "system-ui", "sans-serif"],
       },
       letterSpacing: {
-        widest: "0.25em",
+        widest:      "0.25em",
         "ultra-wide": "0.35em",
       },
     },

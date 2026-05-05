@@ -33,51 +33,39 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-ivory">
       {/* Admin top navigation */}
-      <header className="bg-white border-b border-gray-200 shadow-sm">
+      <header className="bg-cream border-b border-dmc-163/20 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Brand */}
             <div className="flex items-center gap-3">
-              <span className="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-medium text-rose-700">
+              <span className="inline-flex items-center border border-accent/30 bg-accent-light px-2.5 py-0.5 text-xs font-medium text-accent-dark tracking-wide">
                 Admin
               </span>
-              <span className="text-sm font-semibold text-gray-900">
-                Digital Wedding Invitation
+              <span className="font-serif text-base font-semibold tracking-wide text-accent-ink">
+                WeddingInvite
               </span>
             </div>
 
             {/* Navigation links */}
             <nav className="flex items-center gap-6" aria-label="Admin navigation">
-              <Link
-                href="/admin"
-                className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
-              >
+              <Link href="/admin" className="text-sm text-accent-mid hover:text-accent-ink transition-colors">
                 Dashboard
               </Link>
-              <Link
-                href="/admin/users"
-                className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
-              >
+              <Link href="/admin/users" className="text-sm text-accent-mid hover:text-accent-ink transition-colors">
                 Pengguna
               </Link>
-              <Link
-                href="/admin/themes"
-                className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
-              >
+              <Link href="/admin/themes" className="text-sm text-accent-mid hover:text-accent-ink transition-colors">
                 Tema
               </Link>
-              <Link
-                href="/dashboard"
-                className="text-sm font-medium text-gray-500 hover:text-gray-700 transition-colors"
-              >
+              <Link href="/dashboard" className="text-sm text-accent-mid/60 hover:text-accent-mid transition-colors">
                 ← Dashboard
               </Link>
             </nav>
 
             {/* User info */}
-            <div className="text-xs text-gray-500 truncate max-w-[200px]">
+            <div className="text-xs text-accent-mid truncate max-w-[200px]">
               {user.email}
             </div>
           </div>

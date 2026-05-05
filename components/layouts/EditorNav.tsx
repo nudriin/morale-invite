@@ -54,14 +54,14 @@ export default function EditorNav({
 
   return (
     <nav
-      className="bg-white border-b border-gray-200 sticky top-0 z-30"
+      className="bg-cream border-b border-dmc-163/20 sticky top-0 z-30"
       aria-label="Editor navigation"
     >
       {/* Top bar: back link + invitation title + actions */}
-      <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-100">
+      <div className="flex items-center gap-3 px-4 py-3 border-b border-dmc-163/10">
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 transition-colors flex-shrink-0"
+          className="inline-flex items-center gap-1.5 text-sm text-accent-mid hover:text-accent-ink transition-colors flex-shrink-0"
           aria-label="Kembali ke dashboard"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -69,14 +69,16 @@ export default function EditorNav({
           </svg>
           Dashboard
         </Link>
-        <span className="text-gray-300" aria-hidden="true">/</span>
-        <span className="text-sm font-medium text-gray-800 truncate max-w-xs flex-1">
+        <span className="text-dmc-163/40" aria-hidden="true">/</span>
+        <span className="text-sm font-medium text-accent-ink truncate max-w-xs flex-1">
           {invitationTitle}
         </span>
 
         {/* Status badge */}
-        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium flex-shrink-0 ${
-          isPublished ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
+        <span className={`inline-flex items-center px-2.5 py-0.5 text-xs font-medium flex-shrink-0 ${
+          isPublished
+            ? 'bg-accent-light text-accent-dark border border-accent/20'
+            : 'bg-dmc-747/30 text-accent-mid border border-dmc-503/20'
         }`}>
           {isPublished ? 'Aktif' : 'Draft'}
         </span>
@@ -86,7 +88,7 @@ export default function EditorNav({
           href={`/${invitationSlug}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors flex-shrink-0"
+          className="inline-flex items-center gap-1.5 border border-dmc-163/30 bg-transparent px-3 py-1.5 text-xs font-medium text-accent-mid hover:bg-accent-light/40 hover:text-accent-ink transition-colors flex-shrink-0"
           aria-label="Lihat pratinjau undangan"
         >
           <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -101,10 +103,10 @@ export default function EditorNav({
           type="button"
           onClick={handleTogglePublish}
           disabled={isToggling}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors flex-shrink-0 disabled:opacity-50 ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium tracking-wide transition-colors flex-shrink-0 disabled:opacity-50 ${
             isPublished
-              ? 'border border-amber-300 bg-white text-amber-700 hover:bg-amber-50'
-              : 'bg-rose-600 text-white hover:bg-rose-700'
+              ? 'border border-dmc-163/30 bg-transparent text-accent-mid hover:bg-accent-light/40'
+              : 'bg-accent-ink text-cream hover:bg-accent-dark'
           }`}
           aria-label={isPublished ? 'Jadikan draft' : 'Publikasikan undangan'}
         >
@@ -134,8 +136,8 @@ export default function EditorNav({
                   className={[
                     'inline-block px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap',
                     isActive
-                      ? 'border-rose-500 text-rose-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300',
+                      ? 'border-accent-dark text-accent-dark'
+                      : 'border-transparent text-accent-mid hover:text-accent-ink hover:border-dmc-163/30',
                   ].join(' ')}
                 >
                   {label}

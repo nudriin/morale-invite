@@ -59,15 +59,15 @@ export default function DashboardSidebar({
   const sidebarContent = (
     <div className="flex flex-col h-full">
       {/* Logo / Brand */}
-      <div className="flex items-center justify-between h-16 px-6 border-b border-gray-200 flex-shrink-0">
+      <div className="flex items-center justify-between h-16 px-6 border-b border-dmc-163/20 flex-shrink-0">
         <Link href="/dashboard" className="flex items-center gap-2">
-          <span className="text-lg font-bold text-rose-600">WeddingInvite</span>
+          <span className="font-serif text-lg font-semibold tracking-wide text-accent-ink">WeddingInvite</span>
         </Link>
         {/* Mobile close button */}
         {onMobileClose && (
           <button
             onClick={onMobileClose}
-            className="lg:hidden p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-rose-500"
+            className="lg:hidden p-1 rounded-md text-accent-mid hover:text-accent-ink hover:bg-accent-light/30 focus:outline-none focus:ring-2 focus:ring-accent"
             aria-label="Close sidebar"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -82,14 +82,14 @@ export default function DashboardSidebar({
             key={item.href}
             href={item.href}
             onClick={onMobileClose}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+            className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors ${
               isActive(item.href)
-                ? 'bg-rose-50 text-rose-700'
-                : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                ? 'bg-accent-light text-accent-ink border-l-2 border-accent-dark'
+                : 'text-accent-mid hover:bg-accent-light/40 hover:text-accent-ink'
             }`}
             aria-current={isActive(item.href) ? 'page' : undefined}
           >
-            <span className={isActive(item.href) ? 'text-rose-600' : 'text-gray-400'}>
+            <span className={isActive(item.href) ? 'text-accent-dark' : 'text-accent-mid'}>
               {item.icon}
             </span>
             {item.label}
@@ -98,19 +98,18 @@ export default function DashboardSidebar({
       </nav>
 
       {/* User profile + logout */}
-      <div className="flex-shrink-0 border-t border-gray-200 p-4">
+      <div className="flex-shrink-0 border-t border-dmc-163/20 p-4">
         <div className="flex items-center gap-3 mb-3">
-          {/* Avatar placeholder */}
           <div
-            className="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center flex-shrink-0"
+            className="w-8 h-8 bg-accent-light flex items-center justify-center flex-shrink-0 border border-accent/20"
             aria-hidden="true"
           >
-            <span className="text-rose-600 text-sm font-semibold">
+            <span className="text-accent-dark text-sm font-semibold font-serif">
               {userEmail.charAt(0).toUpperCase()}
             </span>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-gray-500 truncate" title={userEmail}>
+            <p className="text-xs text-accent-mid truncate" title={userEmail}>
               {userEmail}
             </p>
           </div>
@@ -118,7 +117,7 @@ export default function DashboardSidebar({
         <button
           onClick={handleLogout}
           disabled={isLoggingOut}
-          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-600 rounded-lg hover:bg-gray-100 hover:text-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-rose-500"
+          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-accent-mid hover:bg-accent-light/40 hover:text-accent-ink transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-accent"
           aria-label="Sign out"
         >
           <LogOut className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
@@ -131,21 +130,19 @@ export default function DashboardSidebar({
   return (
     <>
       {/* Desktop sidebar — always visible on lg+ */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-gray-200 z-30">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-cream border-r border-dmc-163/20 z-30">
         {sidebarContent}
       </aside>
 
       {/* Mobile sidebar — slide-over overlay */}
       {mobileOpen && (
         <>
-          {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-gray-600 bg-opacity-75 z-40 lg:hidden"
+            className="fixed inset-0 bg-accent-ink/50 z-40 lg:hidden"
             onClick={onMobileClose}
             aria-hidden="true"
           />
-          {/* Drawer */}
-          <aside className="fixed inset-y-0 left-0 w-64 bg-white border-r border-gray-200 z-50 lg:hidden flex flex-col">
+          <aside className="fixed inset-y-0 left-0 w-64 bg-cream border-r border-dmc-163/20 z-50 lg:hidden flex flex-col">
             {sidebarContent}
           </aside>
         </>
