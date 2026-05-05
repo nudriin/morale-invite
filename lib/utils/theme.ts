@@ -1,10 +1,38 @@
 /**
  * Theme utilities — maps theme config JSON to CSS custom properties
  * and Tailwind-compatible class names for microsite rendering.
+ *
+ * All section-level style keys follow the pattern:
+ *   <sectionName>Style  — controls layout/variant of that section
+ *   cardShape           — global card border-radius token
+ *   sectionHeaderStyle  — global section header style
+ *   sections            — ordered list of sections to render (theme default)
  */
 
+// ---------------------------------------------------------------------------
+// Section key union
+// ---------------------------------------------------------------------------
+
+export type SectionKey =
+  | 'hero'
+  | 'couple'
+  | 'events'
+  | 'gallery'
+  | 'loveStory'
+  | 'gift'
+  | 'rsvp'
+  | 'comments'
+  | 'thankYou'
+
+// ---------------------------------------------------------------------------
+// ThemeConfig
+// ---------------------------------------------------------------------------
+
 export interface ThemeConfig {
+  // ── Layout ────────────────────────────────────────────────────────────────
   layout?: 'classic' | 'split-panel' | 'centered' | 'full-bleed'
+
+  // ── Colors ────────────────────────────────────────────────────────────────
   primaryColor?: string
   secondaryColor?: string
   accentColor?: string
@@ -14,10 +42,132 @@ export interface ThemeConfig {
   textColor?: string
   mutedColor?: string
   outlineColor?: string
+
+  // ── Typography ────────────────────────────────────────────────────────────
   headingFont?: string
   contentFont?: string
+
+  // ── Hero section ──────────────────────────────────────────────────────────
   backgroundStyle?: string
-  heroStyle?: 'default' | 'split-photo' | 'arch-frame' | 'full-bleed-photo' | 'stitch-olive' | 'wave-overlay'
+  heroStyle?:
+    | 'default'
+    | 'split-photo'
+    | 'arch-frame'
+    | 'full-bleed-photo'
+    | 'stitch-olive'
+    | 'wave-overlay'
+    | 'ivory-silk'
+
+  // ── Couple section ────────────────────────────────────────────────────────
+  /**
+   * Controls the layout variant of the couple/mempelai section.
+   *
+   * - 'pill-cards'      Tall pill-shaped cards with blurred photo background
+   *                     (Elliott Wave / Ivory Silk style)
+   * - 'portrait-row'    Side-by-side portrait photos with thin border,
+   *                     name and details below each photo
+   * - 'stacked-center'  Each person displayed full-width, vertically stacked,
+   *                     centered — good for single-column mobile layouts
+   * - 'horizontal-card' Landscape card: photo on the left, text on the right
+   */
+  coupleStyle?: 'pill-cards' | 'portrait-row' | 'stacked-center' | 'horizontal-card'
+
+  // ── Events section ────────────────────────────────────────────────────────
+  /**
+   * Controls the layout variant of the events/jadwal section.
+   *
+   * - 'card-centered'   White card centered with countdown timer (current default)
+   * - 'timeline-left'   Vertical line on the left, event cards on the right
+   * - 'minimal-list'    Clean list with only thin dividers, no card chrome
+   * - 'split-date'      Large date on the left, event details on the right
+   *                     (editorial / magazine style)
+   */
+  eventsStyle?: 'card-centered' | 'timeline-left' | 'minimal-list' | 'split-date'
+
+  // ── Love Story section ────────────────────────────────────────────────────
+  /**
+   * Controls the timeline layout of the love story section.
+   *
+   * - 'alternating'     Entries alternate left/right (desktop-friendly)
+   * - 'left-aligned'    All entries on the right, dot on the left
+   * - 'centered-dots'   Centered vertical line, content below each dot
+   * - 'cards-only'      No timeline line, just a 2-col card grid
+   * - 'top-dot'         Dot sits above each card, single column
+   *                     (Ivory Silk / mobile-first style)
+   */
+  loveStoryStyle?:
+    | 'alternating'
+    | 'left-aligned'
+    | 'centered-dots'
+    | 'cards-only'
+    | 'top-dot'
+
+  // ── Gallery section ───────────────────────────────────────────────────────
+  /**
+   * Controls the photo grid layout of the gallery section.
+   *
+   * - 'grid-2'          2-column square grid (default)
+   * - 'grid-3'          3-column square grid
+   * - 'masonry'         Alternating aspect-ratio masonry columns
+   * - 'single-column'   Full-width stacked photos (aspect-video)
+   * - 'carousel'        Horizontal scroll strip
+   */
+  galleryLayout?: 'grid-2' | 'grid-3' | 'masonry' | 'single-column' | 'carousel'
+
+  // ── Gift section ──────────────────────────────────────────────────────────
+  /**
+   * Controls the visual style of the gift/rekening section.
+   *
+   * - 'atm-card'        ATM-card visual with chip, bank logo, masked number,
+   *                     account name, and tap-to-copy button (mobile-first)
+   * - 'simple-list'     Plain list: bank name, account number, account name
+   */
+  giftStyle?: 'atm-card' | 'simple-list'
+
+  /**
+   * Whether to show the gift section.
+   * Defaults to false — must be explicitly enabled per invitation.
+   */
+  showGift?: boolean
+
+  // ── Global card shape ─────────────────────────────────────────────────────
+  /**
+   * Global border-radius token applied to all section cards.
+   *
+   * - 'rounded'   8px  (default, approachable)
+   * - 'pill'      9999px (very rounded, soft)
+   * - 'sharp'     0px  (editorial, no radius)
+   * - 'arch'      arch top: 50% 50% 0 0 / 30% 30% 0 0
+   */
+  cardShape?: 'rounded' | 'pill' | 'sharp' | 'arch'
+
+  // ── Section header style ──────────────────────────────────────────────────
+  /**
+   * Controls the visual style of section headers across all sections.
+   *
+   * - 'centered-serif'  Small uppercase label + large serif title + fade line
+   * - 'ornament-line'   Thin lines flanking a center ornament/glyph
+   * - 'left-aligned'    Left-aligned label + title, editorial style
+   */
+  sectionHeaderStyle?: 'centered-serif' | 'ornament-line' | 'left-aligned'
+
+  // ── Section visibility toggles ────────────────────────────────────────────
+  showCountdown?: boolean
+  showLoveStory?: boolean
+  showGallery?: boolean
+  showCouple?: boolean
+  showThankYou?: boolean
+
+  // ── Section order (theme default) ────────────────────────────────────────
+  /**
+   * Ordered list of section keys to render.
+   * This is the theme's default order.
+   * Can be overridden per-invitation via invitation.sectionOrder.
+   * Omit to use the application DEFAULT_SECTION_ORDER.
+   */
+  sections?: SectionKey[]
+
+  // ── Misc ──────────────────────────────────────────────────────────────────
   coupleNameStyle?: string
   dividerStyle?: string
   cardStyle?: 'flat' | 'bordered' | 'glass'
@@ -27,27 +177,54 @@ export interface ThemeConfig {
   overlayOpacity?: number
   borderRadius?: string
   sectionSpacing?: 'compact' | 'comfortable' | 'spacious'
-  /** Ordered list of section keys to render. Omit to use default order. */
-  sections?: Array<'hero' | 'couple' | 'events' | 'gallery' | 'loveStory' | 'rsvp' | 'comments' | 'thankYou'>
-  showCountdown?: boolean
-  showLoveStory?: boolean
-  showGallery?: boolean
-  showCouple?: boolean
-  showThankYou?: boolean
   darkMode?: boolean
   goldAccents?: boolean
   archMotif?: boolean
   timelineStyle?: string
-  /** Timeline style for love story section */
-  loveStoryStyle?: 'alternating' | 'left-aligned' | 'centered-dots' | 'cards-only'
-  /** Gallery layout style */
-  galleryLayout?: 'grid-2' | 'grid-3' | 'masonry' | 'single-column' | 'carousel'
   /** Wave overlay color (hex). Defaults to white. */
   waveColor?: string
 }
 
+// ---------------------------------------------------------------------------
+// Default section order
+// ---------------------------------------------------------------------------
+
+export const DEFAULT_SECTION_ORDER: SectionKey[] = [
+  'hero',
+  'couple',
+  'events',
+  'loveStory',
+  'gallery',
+  'gift',
+  'rsvp',
+  'comments',
+  'thankYou',
+]
+
+// ---------------------------------------------------------------------------
+// Card shape → CSS border-radius helper
+// ---------------------------------------------------------------------------
+
 /**
- * Convert a theme config object into CSS custom properties string
+ * Returns the CSS border-radius value for a given cardShape token.
+ * Used by section components to apply consistent card shapes.
+ */
+export function cardShapeRadius(shape: ThemeConfig['cardShape']): string {
+  switch (shape) {
+    case 'pill':    return '9999px'
+    case 'sharp':   return '0px'
+    case 'arch':    return '50% 50% 0.5rem 0.5rem / 30% 30% 0.5rem 0.5rem'
+    case 'rounded':
+    default:        return '0.5rem'
+  }
+}
+
+// ---------------------------------------------------------------------------
+// CSS custom properties
+// ---------------------------------------------------------------------------
+
+/**
+ * Convert a theme config object into CSS custom properties
  * to be injected as a style attribute on the microsite root element.
  */
 export function themeToCssVars(config: ThemeConfig): Record<string, string> {
@@ -88,4 +265,25 @@ export function getSectionBg(config: ThemeConfig, alternate = false): string {
     return alternate ? 'bg-[var(--theme-bg)] opacity-90' : 'bg-[var(--theme-bg)]'
   }
   return alternate ? 'bg-[var(--theme-secondary)]' : 'bg-[var(--theme-bg)]'
+}
+
+/**
+ * Resolve the final section render order for a microsite.
+ *
+ * Priority:
+ *   1. invitation.sectionOrder  (user drag-reorder from dashboard)
+ *   2. theme.sections           (theme default order)
+ *   3. DEFAULT_SECTION_ORDER    (application fallback)
+ */
+export function resolveSectionOrder(
+  invitationSectionOrder: SectionKey[] | null | undefined,
+  themeSections: SectionKey[] | undefined,
+): SectionKey[] {
+  if (invitationSectionOrder && invitationSectionOrder.length > 0) {
+    return invitationSectionOrder
+  }
+  if (themeSections && themeSections.length > 0) {
+    return themeSections
+  }
+  return DEFAULT_SECTION_ORDER
 }

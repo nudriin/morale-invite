@@ -13,6 +13,7 @@
 import Image from 'next/image'
 import type { LoveStory, GlobalSettings } from '@/lib/types'
 import type { ThemeConfig } from '@/lib/utils/theme'
+import SectionHeader from '@/components/microsite/SectionHeader'
 
 interface LoveStorySectionProps {
   loveStories: LoveStory[]
@@ -221,7 +222,63 @@ function CardsOnlyTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: Re
   )
 }
 
-// ── Color extraction helper ───────────────────────────────────────────────
+// ── Style: top-dot (Ivory Silk / mobile-first) ────────────────────────────
+// Single column, dot sits above each card, connected by a thin vertical line.
+
+function TopDotTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof useColors> }) {
+  const { primary, secondary, surface, container, outline, muted, heading, body } = colors
+  return (
+    <div className="relative">
+      {/* Vertical line */}
+      <div
+        className="absolute left-[calc(50%-0.5px)] top-0 bottom-0 w-px"
+        style={{ backgroundColor: `${outline}35` }}
+        aria-hidden="true"
+      />
+      <div className="space-y-8">
+        {sorted.map((entry) => (
+          <article key={entry.id} className="relative flex flex-col items-center">
+            {/* Dot */}
+            <div
+              className="relative z-10 w-4 h-4 rounded-full ring-4 mb-3 flex-shrink-0"
+              style={{ backgroundColor: secondary, outlineColor: surface }}
+              aria-hidden="true"
+            />
+            {/* Card — full width */}
+            <div
+              className="w-full border overflow-hidden"
+              style={{ backgroundColor: container, borderColor: `${outline}30`, borderRadius: '0.5rem' }}
+            >
+              {entry.photoUrl && (
+                <div className="relative w-full aspect-video overflow-hidden">
+                  <Image src={entry.photoUrl} alt={entry.title} fill className="object-cover" />
+                </div>
+              )}
+              <div className="p-4 space-y-1">
+                <time
+                  dateTime={entry.storyDate}
+                  className="text-xs tracking-widest uppercase"
+                  style={{ color: secondary, fontFamily: `"${body}", sans-serif` }}
+                >
+                  {formatDate(entry.storyDate)}
+                </time>
+                <h3
+                  className="text-base font-semibold leading-snug"
+                  style={{ fontFamily: `"${heading}", Georgia, serif`, color: primary }}
+                >
+                  {entry.title}
+                </h3>
+                <p className="text-sm leading-relaxed" style={{ color: muted, fontFamily: `"${body}", sans-serif` }}>
+                  {entry.description}
+                </p>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  )
+}// ── Color extraction helper ───────────────────────────────────────────────
 
 function useColors(theme: ThemeConfig) {
   return {
@@ -277,15 +334,15 @@ export default function LoveStorySection({ loveStories, theme = {}, settings }: 
 
         {/* Section header */}
         <div className="space-y-4">
-          <div className="text-center space-y-2">
-            <p className="text-xs tracking-[0.25em] uppercase" style={{ color: secondary, fontFamily: `"${body}", sans-serif` }}>
-              Perjalanan Kami
-            </p>
-            <h2 className="text-3xl font-light italic" style={{ fontFamily: `"${heading}", Georgia, serif`, color: primary }}>
-              Kisah Cinta
-            </h2>
-            <div className="mx-auto w-24 h-px" style={{ background: `linear-gradient(90deg, transparent, ${secondary}80, transparent)` }} aria-hidden="true" />
-          </div>
+          <SectionHeader
+            label="Perjalanan Kami"
+            title="Kisah Cinta"
+            style={theme.sectionHeaderStyle ?? 'centered-serif'}
+            primaryColor={primary}
+            secondaryColor={secondary}
+            headingFont={heading}
+            bodyFont={body}
+          />
 
           {/* Timeline — style variant */}
           <div className="mt-8">
@@ -298,7 +355,10 @@ export default function LoveStorySection({ loveStories, theme = {}, settings }: 
             {style === 'cards-only' && (
               <CardsOnlyTimeline sorted={sorted} colors={colors} />
             )}
-            {(style === 'alternating' || !['left-aligned', 'centered-dots', 'cards-only'].includes(style)) && (
+            {style === 'top-dot' && (
+              <TopDotTimeline sorted={sorted} colors={colors} />
+            )}
+            {(style === 'alternating' || !['left-aligned', 'centered-dots', 'cards-only', 'top-dot'].includes(style)) && (
               <AlternatingTimeline sorted={sorted} colors={colors} />
             )}
           </div>

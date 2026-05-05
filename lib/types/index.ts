@@ -1,4 +1,5 @@
 // Core Types for Digital Wedding Invitation SaaS
+import type { SectionKey } from '@/lib/utils/theme'
 
 export interface User {
   id: string
@@ -70,6 +71,12 @@ export interface Invitation {
   musicConfig: MusicConfig
   commentsEnabled: boolean
   commentsPublic: boolean
+  /**
+   * User-defined section render order.
+   * Overrides the theme's default `sections` order when set.
+   * null = use theme default or application DEFAULT_SECTION_ORDER.
+   */
+  sectionOrder: SectionKey[] | null
   createdAt: string
   updatedAt: string
 }
@@ -149,6 +156,29 @@ export interface Statistics {
   totalComments: number
   attendingCount: number
   notAttendingCount: number
+}
+
+// ---------------------------------------------------------------------------
+// Gift / Rekening
+// ---------------------------------------------------------------------------
+
+/**
+ * A bank account entry for the wedding gift (amplop digital) section.
+ * Multiple accounts can be added per invitation.
+ */
+export interface GiftAccount {
+  id: string
+  invitationId: string
+  /** Bank name, e.g. "BCA", "Mandiri", "BRI", "BNI", "GoPay", "OVO" */
+  bankName: string
+  /** Optional URL to the bank's logo image */
+  bankLogo: string | null
+  /** Account number, e.g. "1234567890" */
+  accountNumber: string
+  /** Account holder name, e.g. "Ani Rahayu" */
+  accountName: string
+  displayOrder: number
+  createdAt: string
 }
 
 // Error Types

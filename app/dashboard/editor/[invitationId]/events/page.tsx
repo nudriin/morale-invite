@@ -1,7 +1,10 @@
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { eventsService } from '@/lib/services/events.service'
 import EventsList from '@/components/forms/EventsList'
+import type { Event } from '@/lib/types'
+
+// Opt out of Next.js caching so events are always fresh on page load.
+export const dynamic = 'force-dynamic'
 
 interface EventsPageProps {
   params: Promise<{ invitationId: string }>
@@ -11,8 +14,8 @@ interface EventsPageProps {
  * EventsPage — Server Component.
  *
  * Fetches the invitation from Supabase (RLS ensures only the owner can read
- * it) and fetches initial events, then passes the data to the EventsList
- * client component.
+ * it) and fetches initial events using the server client, then passes the
+ * data to the EventsList client component.
  *
  * Requirements: 4.1, 4.2, 4.5, 4.6
  */
@@ -32,8 +35,28 @@ export default async function EventsPage({ params }: EventsPageProps) {
     notFound()
   }
 
-  // Fetch initial events
-  const initialEvents = await eventsService.getEvents(invitationId)
+  // Fetch initial events using the server client directly (no caching).
+  const { data: eventsRows } = await supabase
+    .from('events')
+    .select('*')
+    .eq('invitation_id', invitationId)
+    .order('display_order', { ascending: true })
+
+  const initialEvents: Event[] = (eventsRows ?? []).map((e: Record<string, unknown>) => ({
+    id: e.id as string,
+    invitationId: e.invitation_id as string,
+    name: e.name as string,
+    location: e.location as string,
+    fullAddress: e.full_address as string,
+    eventDate: e.event_date as string,
+    startTime: e.start_time as string,
+    endTime: e.end_time as string,
+    timezone: e.timezone as string,
+    googleMapsLink: e.google_maps_link as string | null,
+    displayOrder: e.display_order as number,
+    createdAt: e.created_at as string,
+    updatedAt: e.updated_at as string,
+  }))
 
   return (
     <div>

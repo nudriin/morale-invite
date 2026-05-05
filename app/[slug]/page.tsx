@@ -1,14 +1,15 @@
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
-import type { Invitation, Event, Gallery, LoveStory, GlobalSettings, MusicConfig } from '@/lib/types'
-import type { ThemeConfig } from '@/lib/utils/theme'
-import { themeToCssVars } from '@/lib/utils/theme'
+import type { Invitation, Event, Gallery, LoveStory, GiftAccount, GlobalSettings, MusicConfig } from '@/lib/types'
+import type { ThemeConfig, SectionKey } from '@/lib/utils/theme'
+import { themeToCssVars, resolveSectionOrder } from '@/lib/utils/theme'
 import HeroSection from '@/components/microsite/HeroSection'
 import CoupleSection from '@/components/microsite/CoupleSection'
 import EventsSection from '@/components/microsite/EventsSection'
 import GallerySection from '@/components/microsite/GallerySection'
 import LoveStorySection from '@/components/microsite/LoveStorySection'
+import GiftSection from '@/components/microsite/GiftSection'
 import RSVPForm from '@/components/microsite/RSVPForm'
 import CommentsSection from '@/components/microsite/CommentsSection'
 import ThankYouSection from '@/components/microsite/ThankYouSection'
@@ -87,7 +88,7 @@ export default async function MicrositePage({ params }: MicrositePageProps) {
   // RLS allows: owner sees their own, public sees published ones.
   const { data: invitationRow } = await supabase
     .from('invitations')
-    .select('*, events(*), galleries(*), love_stories(*)')
+    .select('*, events(*), galleries(*), love_stories(*), gift_accounts(*)')
     .eq('slug', slug)
     .single()
 
@@ -120,6 +121,7 @@ export default async function MicrositePage({ params }: MicrositePageProps) {
     musicConfig: invitationRow.music_config as MusicConfig,
     commentsEnabled: invitationRow.comments_enabled,
     commentsPublic: invitationRow.comments_public,
+    sectionOrder: (invitationRow.section_order as SectionKey[] | null) ?? null,
     createdAt: invitationRow.created_at,
     updatedAt: invitationRow.updated_at,
   }
@@ -160,6 +162,17 @@ export default async function MicrositePage({ params }: MicrositePageProps) {
     displayOrder: ls.display_order as number,
     createdAt: ls.created_at as string,
     updatedAt: ls.updated_at as string,
+  }))
+
+  const giftAccounts: GiftAccount[] = (invitationRow.gift_accounts ?? []).map((g: Record<string, unknown>) => ({
+    id: g.id as string,
+    invitationId: g.invitation_id as string,
+    bankName: g.bank_name as string,
+    bankLogo: g.bank_logo as string | null,
+    accountNumber: g.account_number as string,
+    accountName: g.account_name as string,
+    displayOrder: g.display_order as number,
+    createdAt: g.created_at as string,
   }))
 
   // Fetch theme config if invitation has a theme
@@ -227,12 +240,9 @@ export default async function MicrositePage({ params }: MicrositePageProps) {
           fontFamily: `"${resolvedTheme.contentFont}", system-ui, sans-serif`,
         } as React.CSSProperties}
       >
-        {/* Dynamic section ordering — use theme.sections if defined, else default order */}
+        {/* Dynamic section ordering — resolved from invitation override → theme → default */}
         {(() => {
-          const defaultSections: NonNullable<ThemeConfig['sections']> = [
-            'hero', 'couple', 'events', 'gallery', 'loveStory', 'rsvp', 'comments', 'thankYou',
-          ]
-          const sectionOrder = resolvedTheme.sections ?? defaultSections
+          const sectionOrder = resolveSectionOrder(invitation.sectionOrder, resolvedTheme.sections)
 
           return sectionOrder.map((section) => {
             switch (section) {
@@ -251,6 +261,10 @@ export default async function MicrositePage({ params }: MicrositePageProps) {
               case 'loveStory':
                 return resolvedTheme.showLoveStory !== false
                   ? <LoveStorySection key="loveStory" loveStories={loveStories} theme={resolvedTheme} settings={invitation.settings} />
+                  : null
+              case 'gift':
+                return (resolvedTheme.showGift === true && giftAccounts.length > 0)
+                  ? <GiftSection key="gift" giftAccounts={giftAccounts} theme={resolvedTheme} />
                   : null
               case 'rsvp':
                 return <RSVPForm key="rsvp" invitationId={invitation.id} theme={resolvedTheme} />

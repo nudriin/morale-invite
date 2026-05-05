@@ -133,6 +133,168 @@ export default function HeroSection({ invitation, theme = {} }: HeroSectionProps
     )
   }
 
+  // ── Ivory Silk ──────────────────────────────────────────────────────────────
+  // Full-bleed photo, soft gradient overlay, centered arch greeting card.
+  // Arch card: tall rounded top (pill arch), frosted cream glass, botanical
+  // ornament, couple names in Noto Serif italic, "Buka Undangan" pill CTA.
+  // Matches the Stitch "Cover - Ivory Silk" screen design.
+  if (heroStyle === 'ivory-silk') {
+    const primary   = theme.primaryColor   ?? '#424b2e'
+    const secondary = theme.secondaryColor ?? '#735a35'
+    const surface   = theme.surfaceColor   ?? '#fbf9f4'
+    const muted     = theme.mutedColor     ?? '#77786e'
+    const heading   = theme.headingFont    ?? 'Noto Serif'
+    const body      = theme.contentFont    ?? 'Manrope'
+
+    return (
+      <section
+        className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden"
+        aria-label="Bagian utama undangan"
+      >
+        {/* Full-bleed background photo */}
+        {coverImageUrl ? (
+          <div className="absolute inset-0">
+            <Image
+              src={coverImageUrl}
+              alt={`Foto ${mempelai1Name} & ${mempelai2Name}`}
+              fill
+              className="object-cover"
+              priority
+            />
+            {/* Soft warm overlay — lets photo breathe */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background: `linear-gradient(
+                  to bottom,
+                  rgba(27,28,25,0.28) 0%,
+                  rgba(27,28,25,0.18) 40%,
+                  rgba(251,249,244,0.55) 100%
+                )`,
+              }}
+              aria-hidden="true"
+            />
+          </div>
+        ) : (
+          <div className="absolute inset-0" style={{ backgroundColor: primary }} aria-hidden="true" />
+        )}
+
+        {/* Centered arch greeting card */}
+        <div className="relative z-10 flex flex-col items-center px-6 w-full max-w-xs mx-auto">
+          <div
+            className="w-full px-8 pt-10 pb-8 border border-white/25 shadow-lg text-center"
+            style={{
+              backgroundColor: `${surface}ec`,
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)',
+              borderRadius: '50% 50% 1rem 1rem / 30% 30% 1rem 1rem',
+            }}
+          >
+            {/* Botanical ornament */}
+            <div className="flex flex-col items-center gap-2 mb-5">
+              <svg viewBox="0 0 64 40" className="w-16 h-10" fill="none" aria-hidden="true">
+                {/* Left leaf */}
+                <path d="M4 20 Q14 4 24 20 Q14 36 4 20Z" fill={primary} opacity="0.18" />
+                <path d="M4 20 Q14 4 24 20" stroke={primary} strokeWidth="0.8" opacity="0.35" fill="none" />
+                {/* Right leaf */}
+                <path d="M60 20 Q50 4 40 20 Q50 36 60 20Z" fill={primary} opacity="0.18" />
+                <path d="M60 20 Q50 4 40 20" stroke={primary} strokeWidth="0.8" opacity="0.35" fill="none" />
+                {/* Center stem */}
+                <line x1="32" y1="6" x2="32" y2="34" stroke={primary} strokeWidth="0.8" opacity="0.4" />
+                {/* Center diamond */}
+                <rect x="29.5" y="17.5" width="5" height="5" transform="rotate(45 32 20)" fill={secondary} opacity="0.5" />
+              </svg>
+
+              {/* Thin divider line */}
+              <div className="flex items-center gap-3 w-full">
+                <div className="h-px flex-1" style={{ background: `linear-gradient(to right, transparent, ${secondary}50)` }} />
+                <span className="text-xs tracking-[0.25em] uppercase" style={{ color: secondary, fontFamily: `"${body}", sans-serif` }}>
+                  Wedding of
+                </span>
+                <div className="h-px flex-1" style={{ background: `linear-gradient(to left, transparent, ${secondary}50)` }} />
+              </div>
+            </div>
+
+            {/* Couple names */}
+            <h1
+              className="leading-tight mb-1"
+              style={{ fontFamily: `"${heading}", Georgia, serif`, color: primary }}
+            >
+              <em className="italic not-italic" style={{ fontSize: '1.75rem', fontWeight: 300, fontStyle: 'italic' }}>
+                {mempelai1Name}
+              </em>
+              <span
+                className="block my-1"
+                style={{ fontSize: '1.1rem', color: secondary, fontFamily: `"${heading}", Georgia, serif`, fontStyle: 'italic' }}
+              >
+                &amp;
+              </span>
+              <em className="italic not-italic" style={{ fontSize: '1.75rem', fontWeight: 300, fontStyle: 'italic' }}>
+                {mempelai2Name}
+              </em>
+            </h1>
+
+            {/* Subtitle / date */}
+            {subtitle && (
+              <p
+                className="mt-3 text-xs tracking-[0.18em] uppercase"
+                style={{ color: muted, fontFamily: `"${body}", sans-serif` }}
+              >
+                {subtitle}
+              </p>
+            )}
+
+            {/* Thin ornament divider */}
+            <div className="flex items-center justify-center gap-2 my-5" aria-hidden="true">
+              <div className="h-px w-10" style={{ backgroundColor: secondary, opacity: 0.3 }} />
+              <svg className="h-3 w-3" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8L6 0Z" fill={secondary} opacity="0.5" />
+              </svg>
+              <div className="h-px w-10" style={{ backgroundColor: secondary, opacity: 0.3 }} />
+            </div>
+
+            {/* Opening message */}
+            {settings.openingMessage && (
+              <p
+                className="text-xs italic leading-relaxed mb-5 max-w-[200px] mx-auto"
+                style={{ color: primary, fontFamily: `"${heading}", Georgia, serif`, opacity: 0.8 }}
+              >
+                {settings.openingMessage}
+              </p>
+            )}
+
+            {/* CTA — pill button */}
+            <button
+              className="inline-flex items-center justify-center gap-2 px-7 py-3 text-xs tracking-[0.15em] uppercase transition-all duration-300 hover:opacity-90 active:scale-95"
+              style={{
+                backgroundColor: primary,
+                color: '#ffffff',
+                borderRadius: '9999px',
+                fontFamily: `"${body}", sans-serif`,
+              }}
+              type="button"
+            >
+              <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+              Buka Undangan
+            </button>
+          </div>
+
+          {/* Scroll indicator */}
+          <div className="mt-8 flex flex-col items-center gap-1" style={{ color: 'rgba(255,255,255,0.6)' }} aria-hidden="true">
+            <span style={{ fontSize: '9px', letterSpacing: '0.25em', fontFamily: `"${body}", sans-serif`, textTransform: 'uppercase' }}>
+              Scroll
+            </span>
+            <svg className="h-4 w-4 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
   // ── Stitch Olive (Olive Garden) ─────────────────────────────────────────────
   // Full-bleed photo, gradient overlay, frosted greeting card with arch top,
   // rounded-full CTA button, heart divider — matching the Stitch design system.

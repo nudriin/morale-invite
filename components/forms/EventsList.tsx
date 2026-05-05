@@ -39,6 +39,12 @@ export default function EventsList({ invitationId, initialEvents }: EventsListPr
   const [events, setEvents] = useState<Event[]>(initialEvents)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // Fetch fresh data on mount — guards against stale server-rendered initialEvents.
+  useEffect(() => {
+    fetchEvents()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [invitationId])
   
   // Delete confirmation dialog state
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)

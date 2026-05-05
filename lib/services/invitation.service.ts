@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/client'
 import type { Invitation, Statistics, GlobalSettings, MusicConfig, SocialMedia } from '@/lib/types'
+import type { SectionKey } from '@/lib/utils/theme'
 import type { ServiceResult } from '@/lib/services/auth.service'
 
 // ---------------------------------------------------------------------------
@@ -30,6 +31,7 @@ interface InvitationRow {
   music_config: MusicConfig
   comments_enabled: boolean
   comments_public: boolean
+  section_order: SectionKey[] | null
   created_at: string
   updated_at: string
 }
@@ -368,6 +370,7 @@ export class InvitationService {
       musicConfig: row.music_config as MusicConfig,
       commentsEnabled: row.comments_enabled,
       commentsPublic: row.comments_public,
+      sectionOrder: row.section_order ?? null,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     }
@@ -401,6 +404,7 @@ export class InvitationService {
     if (data.musicConfig !== undefined)      payload.music_config = data.musicConfig
     if (data.commentsEnabled !== undefined)  payload.comments_enabled = data.commentsEnabled
     if (data.commentsPublic !== undefined)   payload.comments_public = data.commentsPublic
+    if (data.sectionOrder !== undefined)     payload.section_order = data.sectionOrder
 
     return payload
   }
