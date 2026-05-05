@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
-import { invitationService } from '@/lib/services/invitation.service'
 import { statisticsService } from '@/lib/services/statistics.service'
 import type { Invitation } from '@/lib/types'
 import DashboardHomeClient from './DashboardHomeClient'
@@ -27,7 +26,32 @@ export default async function DashboardPage() {
     redirect('/login')
   }
 
-  const invitations: Invitation[] = await invitationService.getUserInvitations(user.id)
+  // Use server client directly to respect the authenticated session (RLS)
+  const { data: invitationsData } = await supabase
+    .from('invitations')
+    .select('*')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false })
+
+  const invitations: Invitation[] = (invitationsData ?? []).map((row) => ({
+    id: row.id,
+    userId: row.user_id,
+    slug: row.slug,
+    title: row.title,
+    themeId: row.theme_id,
+    isPublished: row.is_published,
+    mempelai1Name: row.mempelai1_name,
+    mempelai2Name: row.mempelai2_name,
+    subtitle: row.subtitle,
+    couplePhotoUrl: row.couple_photo_url,
+    socialMedia: row.social_media ?? {},
+    settings: row.settings,
+    musicConfig: row.music_config,
+    commentsEnabled: row.comments_enabled,
+    commentsPublic: row.comments_public,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }))
 
   // Fetch statistics for the first invitation (if any) for the dashboard overview
   const firstInvitation = invitations[0] ?? null

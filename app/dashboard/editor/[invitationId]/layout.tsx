@@ -39,7 +39,7 @@ export default async function EditorLayout({ children, params }: EditorLayoutPro
   // Load invitation data — RLS ensures only the owner can read it
   const { data: invitation, error } = await supabase
     .from('invitations')
-    .select('id, title, slug')
+    .select('id, title, slug, is_published')
     .eq('id', invitationId)
     .maybeSingle()
 
@@ -54,6 +54,8 @@ export default async function EditorLayout({ children, params }: EditorLayoutPro
       <EditorNav
         invitationId={invitation.id}
         invitationTitle={invitation.title}
+        invitationSlug={invitation.slug}
+        isPublished={invitation.is_published}
       />
 
       {/* Editor content area */}

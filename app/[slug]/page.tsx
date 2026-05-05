@@ -31,7 +31,6 @@ export async function generateMetadata({ params }: MicrositePageProps): Promise<
     .from('invitations')
     .select('*')
     .eq('slug', slug)
-    .eq('is_published', true)
     .single()
 
   if (!invitation) {
@@ -79,12 +78,13 @@ export default async function MicrositePage({ params }: MicrositePageProps) {
   const { slug } = await params
   const supabase = await createClient()
 
-  // Fetch invitation with all related data
+  // Fetch invitation with all related data.
+  // Remove is_published filter so owners can preview drafts.
+  // RLS allows: owner sees their own, public sees published ones.
   const { data: invitationRow } = await supabase
     .from('invitations')
     .select('*, events(*), galleries(*), love_stories(*)')
     .eq('slug', slug)
-    .eq('is_published', true)
     .single()
 
   if (!invitationRow) {

@@ -1,73 +1,126 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
+import { useState } from 'react'
+import { invitationService } from '@/lib/services/invitation.service'
 
 interface EditorNavProps {
   invitationId: string
   invitationTitle: string
+  invitationSlug: string
+  isPublished: boolean
 }
 
 const tabs = [
-  { label: 'Couple Info', slug: 'couple' },
-  { label: 'Events', slug: 'events' },
-  { label: 'Gallery', slug: 'gallery' },
-  { label: 'Love Story', slug: 'love-story' },
-  { label: 'Settings', slug: 'settings' },
-  { label: 'Theme', slug: 'theme' },
+  { label: 'Info Pasangan', slug: 'couple' },
+  { label: 'Acara', slug: 'events' },
+  { label: 'Galeri', slug: 'gallery' },
+  { label: 'Kisah Cinta', slug: 'love-story' },
+  { label: 'Pengaturan', slug: 'settings' },
+  { label: 'Tema', slug: 'theme' },
 ] as const
 
 /**
  * Client component for editor tab navigation.
  * Highlights the active tab using usePathname().
+ * Includes Publish/Unpublish button and preview link.
  *
- * Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 18.1, 18.2, 18.3,
- *               18.4, 18.5, 20.1, 20.2, 20.3
+ * Requirements: 3.1–3.7, 18.1–18.5, 20.1–20.3
  */
-export default function EditorNav({ invitationId, invitationTitle }: EditorNavProps) {
+export default function EditorNav({
+  invitationId,
+  invitationTitle,
+  invitationSlug,
+  isPublished: initialIsPublished,
+}: EditorNavProps) {
   const pathname = usePathname()
+  const router = useRouter()
+  const [isPublished, setIsPublished] = useState(initialIsPublished)
+  const [isToggling, setIsToggling] = useState(false)
+
+  async function handleTogglePublish() {
+    setIsToggling(true)
+    const result = await invitationService.updateInvitation(invitationId, {
+      isPublished: !isPublished,
+    })
+    setIsToggling(false)
+
+    if (!result.error) {
+      setIsPublished(!isPublished)
+      router.refresh()
+    }
+  }
 
   return (
     <nav
       className="bg-white border-b border-gray-200 sticky top-0 z-30"
       aria-label="Editor navigation"
     >
-      {/* Top bar: back link + invitation title */}
+      {/* Top bar: back link + invitation title + actions */}
       <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-100">
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 transition-colors"
-          aria-label="Back to dashboard"
+          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 transition-colors flex-shrink-0"
+          aria-label="Kembali ke dashboard"
         >
-          {/* Left arrow icon */}
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M15 19l-7-7 7-7"
-            />
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
           Dashboard
         </Link>
         <span className="text-gray-300" aria-hidden="true">/</span>
-        <span className="text-sm font-medium text-gray-800 truncate max-w-xs">
+        <span className="text-sm font-medium text-gray-800 truncate max-w-xs flex-1">
           {invitationTitle}
         </span>
+
+        {/* Status badge */}
+        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium flex-shrink-0 ${
+          isPublished ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
+        }`}>
+          {isPublished ? 'Aktif' : 'Draft'}
+        </span>
+
+        {/* Preview link */}
+        <Link
+          href={`/${invitationSlug}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors flex-shrink-0"
+          aria-label="Lihat pratinjau undangan"
+        >
+          <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          Lihat
+        </Link>
+
+        {/* Publish / Unpublish button */}
+        <button
+          type="button"
+          onClick={handleTogglePublish}
+          disabled={isToggling}
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors flex-shrink-0 disabled:opacity-50 ${
+            isPublished
+              ? 'border border-amber-300 bg-white text-amber-700 hover:bg-amber-50'
+              : 'bg-rose-600 text-white hover:bg-rose-700'
+          }`}
+          aria-label={isPublished ? 'Jadikan draft' : 'Publikasikan undangan'}
+        >
+          {isToggling ? (
+            <svg className="h-3.5 w-3.5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+            </svg>
+          ) : null}
+          {isPublished ? 'Jadikan Draft' : 'Publikasikan'}
+        </button>
       </div>
 
       {/* Tab list */}
       <div className="overflow-x-auto">
-        <ul
-          role="tablist"
-          className="flex min-w-max px-4 gap-1"
-        >
+        <ul role="tablist" className="flex min-w-max px-4 gap-1">
           {tabs.map(({ label, slug }) => {
             const href = `/dashboard/editor/${invitationId}/${slug}`
             const isActive = pathname === href || pathname.startsWith(`${href}/`)
