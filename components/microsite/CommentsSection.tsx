@@ -9,9 +9,11 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import type { Invitation, Comment } from '@/lib/types'
+import type { ThemeConfig } from '@/lib/utils/theme'
 
 interface CommentsSectionProps {
   invitation: Invitation
+  theme?: ThemeConfig
 }
 
 interface CommentFormState {
@@ -24,7 +26,7 @@ const initialFormState: CommentFormState = {
   message: '',
 }
 
-export default function CommentsSection({ invitation }: CommentsSectionProps) {
+export default function CommentsSection({ invitation, theme = {} }: CommentsSectionProps) {
   const [form, setForm] = useState<CommentFormState>(initialFormState)
   const [errors, setErrors] = useState<Partial<Record<keyof CommentFormState, string>>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -131,94 +133,104 @@ export default function CommentsSection({ invitation }: CommentsSectionProps) {
     }
   }
 
+  const isDark = theme.darkMode === true
+  const primary   = theme.primaryColor   ?? (isDark ? '#c1cba5' : '#424b2e')
+  const secondary = theme.secondaryColor ?? '#735a35'
+  const surface   = theme.surfaceColor   ?? (isDark ? '#1b1c19' : '#fbf9f4')
+  const surfaceContainer = theme.surfaceContainerColor ?? (isDark ? '#2c2d29' : '#f0eee9')
+  const textColor = theme.textColor ?? (isDark ? '#e4e2dd' : '#1b1c19')
+  const mutedColor = theme.mutedColor ?? '#77786e'
+  const accentColor = theme.accentColor ?? primary
+  const heading = theme.headingFont ?? 'Noto Serif'
+  const body    = theme.contentFont ?? 'Manrope'
+  const isStitch = theme.heroStyle === 'stitch-olive'
+
   return (
     <section
-      className="py-16 px-4 bg-white"
+      className="py-16 px-4"
       aria-label="Ucapan dan doa"
+      style={{ backgroundColor: surface }}
     >
       <div className="max-w-2xl mx-auto">
-        <h2 className="text-3xl font-bold text-center text-gray-800 mb-2">
-          Ucapan &amp; Doa
-        </h2>
+        {/* Section header */}
+        <div className="flex items-center justify-center gap-4 mb-8">
+          <div className="h-px flex-1" style={{ background: `linear-gradient(to right, transparent, ${mutedColor}60)` }} />
+          <h2 className="text-2xl font-light italic" style={{ fontFamily: `"${heading}", Georgia, serif`, color: primary }}>
+            Ucapan &amp; Doa
+          </h2>
+          <div className="h-px flex-1" style={{ background: `linear-gradient(to left, transparent, ${mutedColor}60)` }} />
+        </div>
 
-        {/* Comment count */}
         {invitation.commentsPublic && (
-          <p className="text-center text-sm text-gray-500 mb-8">
+          <p className="text-center text-xs tracking-widest uppercase mb-8" style={{ color: mutedColor, fontFamily: `"${body}", sans-serif` }}>
             {comments.length} ucapan
           </p>
         )}
 
         {/* Comment form */}
         {submitSuccess ? (
-          <div className="bg-green-50 border border-green-200 rounded-xl p-6 text-center mb-8">
-            <p className="text-green-700 font-medium">
+          <div className="p-6 text-center mb-8 border" style={{ borderColor: `${primary}30`, backgroundColor: `${primary}08` }}>
+            <p className="font-medium" style={{ color: primary, fontFamily: `"${body}", sans-serif` }}>
               Ucapan Anda telah berhasil dikirim. Terima kasih!
             </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} noValidate className="space-y-4 mb-10">
+          <form onSubmit={handleSubmit} noValidate className="space-y-6 mb-10" style={{ backgroundColor: surfaceContainer, padding: '2rem', borderRadius: isStitch ? '0.75rem' : '0', border: `1px solid ${mutedColor}30` }}>
             {/* Guest name */}
             <div>
-              <label
-                htmlFor="comment-guest-name"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
-                Nama <span className="text-red-500" aria-hidden="true">*</span>
+              <label htmlFor="comment-guest-name" className="block text-xs tracking-widest uppercase mb-2" style={{ color: mutedColor, fontFamily: `"${body}", sans-serif` }}>
+                Nama <span className="text-red-400" aria-hidden="true">*</span>
               </label>
               <input
                 id="comment-guest-name"
                 type="text"
                 value={form.guestName}
                 onChange={(e) => setForm((f) => ({ ...f, guestName: e.target.value }))}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400"
+                className="w-full bg-transparent border-0 border-b px-0 py-2 text-sm focus:outline-none focus:ring-0 transition-colors"
+                style={{ borderColor: mutedColor, color: textColor, fontFamily: `"${body}", sans-serif` }}
                 placeholder="Nama Anda"
                 aria-required="true"
-                aria-describedby={errors.guestName ? 'comment-name-error' : undefined}
               />
-              {errors.guestName && (
-                <p id="comment-name-error" className="mt-1 text-xs text-red-500" role="alert">
-                  {errors.guestName}
-                </p>
-              )}
+              {errors.guestName && <p className="mt-1 text-xs text-red-400" role="alert">{errors.guestName}</p>}
             </div>
 
             {/* Message */}
             <div>
-              <label
-                htmlFor="comment-message"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
-                Ucapan &amp; Doa <span className="text-red-500" aria-hidden="true">*</span>
+              <label htmlFor="comment-message" className="block text-xs tracking-widest uppercase mb-2" style={{ color: mutedColor, fontFamily: `"${body}", sans-serif` }}>
+                Ucapan &amp; Doa <span className="text-red-400" aria-hidden="true">*</span>
               </label>
               <textarea
                 id="comment-message"
                 value={form.message}
                 onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
                 rows={3}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 resize-none"
+                className="w-full bg-transparent border-0 border-b px-0 py-2 text-sm focus:outline-none focus:ring-0 resize-none transition-colors"
+                style={{ borderColor: mutedColor, color: textColor, fontFamily: `"${body}", sans-serif` }}
                 placeholder="Tulis ucapan dan doa untuk pengantin..."
                 aria-required="true"
-                aria-describedby={errors.message ? 'comment-message-error' : undefined}
               />
-              {errors.message && (
-                <p id="comment-message-error" className="mt-1 text-xs text-red-500" role="alert">
-                  {errors.message}
-                </p>
-              )}
+              {errors.message && <p className="mt-1 text-xs text-red-400" role="alert">{errors.message}</p>}
             </div>
 
-            {submitError && (
-              <p className="text-sm text-red-500" role="alert">
-                {submitError}
-              </p>
-            )}
+            {submitError && <p className="text-sm text-red-400" role="alert">{submitError}</p>}
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-rose-500 hover:bg-rose-600 disabled:bg-rose-300 text-white font-medium py-3 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-rose-400 focus:ring-offset-2"
+              className="w-full py-4 text-xs tracking-widest uppercase transition-all hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
+              style={{
+                backgroundColor: primary,
+                color: '#ffffff',
+                borderRadius: isStitch ? '0.5rem' : '0',
+                fontFamily: `"${body}", sans-serif`,
+              }}
             >
               {isSubmitting ? 'Mengirim...' : 'Kirim Ucapan'}
+              {!isSubmitting && (
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+              )}
             </button>
           </form>
         )}
@@ -227,32 +239,34 @@ export default function CommentsSection({ invitation }: CommentsSectionProps) {
         {invitation.commentsPublic && (
           <div className="space-y-4">
             {isLoadingComments && (
-              <p className="text-center text-gray-400 text-sm">Memuat ucapan...</p>
+              <p className="text-center text-sm" style={{ color: mutedColor }}>Memuat ucapan...</p>
             )}
-
             {!isLoadingComments && comments.length === 0 && (
-              <p className="text-center text-gray-400 text-sm">
+              <p className="text-center text-sm" style={{ color: mutedColor }}>
                 Belum ada ucapan. Jadilah yang pertama!
               </p>
             )}
-
-            {comments.map((comment) => (
+            {comments.map((comment, idx) => (
               <article
                 key={comment.id}
-                className="bg-gray-50 rounded-xl p-4 border border-gray-100"
+                className="p-6"
+                style={{
+                  backgroundColor: surfaceContainer,
+                  borderLeft: `4px solid ${idx % 2 === 0 ? primary : mutedColor}`,
+                  borderRadius: isStitch ? '0 0.5rem 0.5rem 0' : '0',
+                }}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="font-medium text-gray-800 text-sm">
+                  <span className="text-xs tracking-widest uppercase font-semibold" style={{ color: primary, fontFamily: `"${body}", sans-serif` }}>
                     {comment.guestName}
                   </span>
-                  <time
-                    dateTime={comment.createdAt}
-                    className="text-xs text-gray-400"
-                  >
+                  <time dateTime={comment.createdAt} className="text-xs italic" style={{ color: mutedColor }}>
                     {formatDate(comment.createdAt)}
                   </time>
                 </div>
-                <p className="text-gray-600 text-sm leading-relaxed">{comment.message}</p>
+                <p className="text-sm leading-relaxed italic" style={{ color: textColor, fontFamily: `"${heading}", Georgia, serif` }}>
+                  &ldquo;{comment.message}&rdquo;
+                </p>
               </article>
             ))}
           </div>

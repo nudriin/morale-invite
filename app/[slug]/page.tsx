@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import type { Invitation, Event, Gallery, LoveStory, GlobalSettings, MusicConfig } from '@/lib/types'
+import type { ThemeConfig } from '@/lib/utils/theme'
+import { themeToCssVars } from '@/lib/utils/theme'
 import HeroSection from '@/components/microsite/HeroSection'
 import EventsSection from '@/components/microsite/EventsSection'
 import GallerySection from '@/components/microsite/GallerySection'
@@ -150,15 +152,79 @@ export default async function MicrositePage({ params }: MicrositePageProps) {
     updatedAt: ls.updated_at as string,
   }))
 
+  // Fetch theme config if invitation has a theme
+  let themeConfig: ThemeConfig = {}
+  if (invitationRow.theme_id) {
+    const { data: themeRow } = await supabase
+      .from('themes')
+      .select('config')
+      .eq('id', invitationRow.theme_id)
+      .single()
+    if (themeRow?.config) {
+      themeConfig = themeRow.config as ThemeConfig
+    }
+  }
+
+  // Default theme values
+  const resolvedTheme: ThemeConfig = {
+    primaryColor:          '#be185d',
+    secondaryColor:        '#fdf2f8',
+    accentColor:           '#f9a8d4',
+    backgroundColor:       '#ffffff',
+    surfaceColor:          '#ffffff',
+    surfaceContainerColor: '#f9fafb',
+    textColor:             '#1f2937',
+    mutedColor:            '#6b7280',
+    outlineColor:          '#e5e7eb',
+    headingFont:           'Playfair Display',
+    contentFont:           'Inter',
+    layout:                'classic',
+    heroStyle:             'default',
+    cardStyle:             'flat',
+    darkMode:              false,
+    ...themeConfig,
+  }
+
+  const cssVars = themeToCssVars(resolvedTheme)
+
+  // Build Google Fonts URL based on theme fonts
+  const fontsNeeded = new Set([resolvedTheme.headingFont, resolvedTheme.contentFont].filter(Boolean))
+  const googleFontsUrl = fontsNeeded.size > 0
+    ? `https://fonts.googleapis.com/css2?${[...fontsNeeded].map(f =>
+        f === 'Noto Serif'
+          ? 'family=Noto+Serif:ital,wght@0,400;0,700;1,400'
+          : f === 'Manrope'
+          ? 'family=Manrope:wght@400;600'
+          : f === 'Cormorant Garamond'
+          ? 'family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400'
+          : f === 'Lato'
+          ? 'family=Lato:wght@300;400;700'
+          : `family=${encodeURIComponent(f ?? '')}`
+      ).join('&')}&display=swap`
+    : null
+
   return (
-    <main className="min-h-screen bg-white">
-      <HeroSection invitation={invitation} />
-      <EventsSection events={events} />
-      <GallerySection galleries={galleries} />
-      <LoveStorySection loveStories={loveStories} />
-      <RSVPForm invitationId={invitation.id} />
-      <CommentsSection invitation={invitation} />
-      <MusicPlayer musicConfig={invitation.musicConfig} />
-    </main>
+    <>
+      {googleFontsUrl && (
+        <link rel="stylesheet" href={googleFontsUrl} />
+      )}
+      <main
+        className="min-h-screen"
+        style={{
+          ...cssVars,
+          backgroundColor: resolvedTheme.backgroundColor,
+          color: resolvedTheme.textColor,
+          fontFamily: `"${resolvedTheme.contentFont}", system-ui, sans-serif`,
+        } as React.CSSProperties}
+      >
+        <HeroSection invitation={invitation} theme={resolvedTheme} />
+        <EventsSection events={events} theme={resolvedTheme} />
+        <GallerySection galleries={galleries} theme={resolvedTheme} />
+        <LoveStorySection loveStories={loveStories} theme={resolvedTheme} />
+        <RSVPForm invitationId={invitation.id} theme={resolvedTheme} />
+        <CommentsSection invitation={invitation} theme={resolvedTheme} />
+        <MusicPlayer musicConfig={invitation.musicConfig} />
+      </main>
+    </>
   )
 }

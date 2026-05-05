@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { Menu } from 'lucide-react'
 import DashboardSidebar from './DashboardSidebar'
 
@@ -11,11 +12,19 @@ interface DashboardShellProps {
 
 /**
  * Client wrapper that owns the mobile sidebar open/close state.
- * The server layout passes the user email down; this component
- * renders the sidebar and the main content area.
+ * On editor routes (/dashboard/editor/...) the sidebar is hidden
+ * so EditorNav can take full control of the layout.
  */
 export default function DashboardShell({ userEmail, children }: DashboardShellProps) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
+  const pathname = usePathname()
+
+  // Editor pages have their own full-page layout (EditorNav) — no sidebar needed
+  const isEditorRoute = pathname?.includes('/dashboard/editor/')
+
+  if (isEditorRoute) {
+    return <>{children}</>
+  }
 
   return (
     <div className="min-h-screen bg-ivory">
