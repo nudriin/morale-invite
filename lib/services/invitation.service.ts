@@ -71,8 +71,10 @@ export class InvitationService {
       .maybeSingle()
 
     if (error) {
-      // Treat query errors as "unavailable" to be safe
-      return false
+      // If the table doesn't exist or there's a connection error,
+      // treat as available so the insert can proceed (DB will enforce uniqueness)
+      console.warn('checkSlugAvailability error:', error.message)
+      return true
     }
 
     return data === null

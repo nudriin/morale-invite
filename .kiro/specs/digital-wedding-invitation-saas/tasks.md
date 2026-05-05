@@ -462,7 +462,7 @@ The implementation is structured to deliver incremental value, starting with cor
 
 ### Phase 13: Testing and Deployment
 
-- [~] 59. Checkpoint - Ensure all features are working
+- [ ] 59. Checkpoint - Ensure all features are working
   - Test complete user flow from registration to microsite creation
   - Test all editor sections (couple info, events, gallery, love story, settings, theme)
   - Test microsite access and all sections
@@ -470,21 +470,21 @@ The implementation is structured to deliver incremental value, starting with cor
   - Test admin dashboard
   - Ask the user if questions arise.
 
-- [~] 60. Write end-to-end tests
+- [ ] 60. Write end-to-end tests
   - Test registration and login flow
   - Test invitation creation flow
   - Test microsite access and RSVP submission
   - Test comment submission
   - _Requirements: All requirements_
 
-- [~] 61. Perform manual testing
+- [ ] 61. Perform manual testing
   - Test on Chrome, Firefox, Safari, Edge browsers
   - Test on desktop, tablet, and mobile devices
   - Test responsive design at various screen sizes
   - Perform accessibility audit (keyboard navigation, screen reader, color contrast)
   - _Requirements: All requirements_
 
-- [~] 62. Optimize performance
+- [ ] 62. Optimize performance
   - Run Lighthouse audit and address issues
   - Optimize images using Next.js Image component
   - Implement code splitting
@@ -492,7 +492,7 @@ The implementation is structured to deliver incremental value, starting with cor
   - Ensure First Contentful Paint < 1.5s and Time to Interactive < 3s
   - _Requirements: All requirements_
 
-- [~] 63. Set up production environment
+- [ ] 63. Set up production environment
   - Create Vercel account for deployment
   - Create production Supabase project
   - Configure environment variables in Vercel
@@ -500,13 +500,13 @@ The implementation is structured to deliver incremental value, starting with cor
   - Enable SSL certificate
   - _Requirements: All requirements_
 
-- [~] 64. Deploy application to production
+- [ ] 64. Deploy application to production
   - Deploy to Vercel using vercel --prod command
   - Verify deployment is successful
   - Test production application
   - _Requirements: All requirements_
 
-- [~] 65. Set up monitoring and backups
+- [ ] 65. Set up monitoring and backups
   - Set up error tracking (Sentry or similar)
   - Set up performance monitoring
   - Set up uptime monitoring
@@ -514,7 +514,7 @@ The implementation is structured to deliver incremental value, starting with cor
   - Configure storage backups
   - _Requirements: All requirements_
 
-- [~] 66. Final checkpoint - Production verification
+- [ ] 66. Final checkpoint - Production verification
   - Verify all features work in production
   - Test complete user flows
   - Verify SEO metadata is correct
