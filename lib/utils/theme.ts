@@ -141,6 +141,18 @@ export interface ThemeConfig {
    */
   cardShape?: 'rounded' | 'pill' | 'sharp' | 'arch'
 
+  // ── Global card background ────────────────────────────────────────────────
+  /**
+   * Global background style applied to all section cards.
+   *
+   * - 'solid'        Solid surfaceContainerColor (default)
+   * - 'glass'        Frosted glass: white/10 fill + backdrop-blur-md
+   * - 'glass-dark'   Dark frosted glass: black/20 fill + backdrop-blur-md
+   * - 'transparent'  Fully transparent, only border visible
+   * - 'outline'      Transparent fill, primary-colored border
+   */
+  cardBackground?: 'solid' | 'glass' | 'glass-dark' | 'transparent' | 'outline'
+
   // ── Section header style ──────────────────────────────────────────────────
   /**
    * Controls the visual style of section headers across all sections.
@@ -216,6 +228,58 @@ export function cardShapeRadius(shape: ThemeConfig['cardShape']): string {
     case 'arch':    return '50% 50% 0.5rem 0.5rem / 30% 30% 0.5rem 0.5rem'
     case 'rounded':
     default:        return '0.5rem'
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Card background → CSS style helper
+// ---------------------------------------------------------------------------
+
+/**
+ * Returns inline CSS style object for a card's background based on the
+ * cardBackground token. Pass the theme's surfaceContainerColor and
+ * outlineColor for solid/outline fallbacks.
+ *
+ * Usage:
+ *   <div style={{ ...cardBgStyle(theme.cardBackground, container, outline), borderRadius: cardRadius }}>
+ */
+export function cardBgStyle(
+  bg: ThemeConfig['cardBackground'],
+  containerColor: string,
+  outlineColor: string,
+  primaryColor?: string,
+): React.CSSProperties {
+  switch (bg) {
+    case 'glass':
+      return {
+        backgroundColor: 'rgba(255,255,255,0.12)',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+        border: `1px solid rgba(255,255,255,0.2)`,
+      }
+    case 'glass-dark':
+      return {
+        backgroundColor: 'rgba(0,0,0,0.22)',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+        border: `1px solid rgba(255,255,255,0.1)`,
+      }
+    case 'transparent':
+      return {
+        backgroundColor: 'transparent',
+        border: `1px solid ${outlineColor}30`,
+      }
+    case 'outline':
+      return {
+        backgroundColor: 'transparent',
+        border: `1.5px solid ${primaryColor ?? outlineColor}`,
+      }
+    case 'solid':
+    default:
+      return {
+        backgroundColor: containerColor,
+        border: `1px solid ${outlineColor}30`,
+      }
   }
 }
 

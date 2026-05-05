@@ -16,7 +16,7 @@
 import Image from 'next/image'
 import type { Invitation } from '@/lib/types'
 import type { ThemeConfig } from '@/lib/utils/theme'
-import { cardShapeRadius } from '@/lib/utils/theme'
+import { cardShapeRadius, cardBgStyle } from '@/lib/utils/theme'
 import SectionHeader from '@/components/microsite/SectionHeader'
 
 interface CoupleSectionProps {
@@ -57,7 +57,7 @@ function InstagramHandle({ handle, bodyFont, color }: { handle: string; bodyFont
 
 // ── Variant: pill-cards ───────────────────────────────────────────────────────
 
-function PillCards({ invitation, tokens }: { invitation: Invitation; tokens: ReturnType<typeof useThemeTokens> }) {
+function PillCards({ invitation, tokens, cardBg }: { invitation: Invitation; tokens: ReturnType<typeof useThemeTokens>; cardBg: React.CSSProperties }) {
   const { mempelai1Name, mempelai2Name, couplePhotoUrl, mempelai1PhotoUrl, mempelai2PhotoUrl,
           mempelai1Parent, mempelai2Parent, mempelai1Instagram, mempelai2Instagram,
           mempelai1Role, mempelai2Role } = invitation
@@ -75,7 +75,7 @@ function PillCards({ invitation, tokens }: { invitation: Invitation; tokens: Ret
         <div
           key={person.name}
           className="relative overflow-hidden flex flex-col"
-          style={{ borderRadius: '9999px 9999px 9999px 9999px', backgroundColor: container, minHeight: 340 }}
+          style={{ ...cardBg, borderRadius: '9999px 9999px 9999px 9999px', minHeight: 340 }}
         >
           {/* Blurred background photo */}
           {person.photo && (
@@ -135,7 +135,7 @@ function PillCards({ invitation, tokens }: { invitation: Invitation; tokens: Ret
 
 // ── Variant: portrait-row ─────────────────────────────────────────────────────
 
-function PortraitRow({ invitation, tokens, cardRadius }: { invitation: Invitation; tokens: ReturnType<typeof useThemeTokens>; cardRadius: string }) {
+function PortraitRow({ invitation, tokens, cardRadius, cardBg }: { invitation: Invitation; tokens: ReturnType<typeof useThemeTokens>; cardRadius: string; cardBg: React.CSSProperties }) {
   const { mempelai1Name, mempelai2Name, couplePhotoUrl, mempelai1PhotoUrl, mempelai2PhotoUrl,
           mempelai1Parent, mempelai2Parent, mempelai1Instagram, mempelai2Instagram,
           mempelai1Role, mempelai2Role } = invitation
@@ -154,7 +154,7 @@ function PortraitRow({ invitation, tokens, cardRadius }: { invitation: Invitatio
           {/* Portrait photo */}
           <div
             className="relative w-full overflow-hidden border"
-            style={{ aspectRatio: '3/4', borderRadius: cardRadius, borderColor: `${outline}40` }}
+            style={{ ...cardBg, aspectRatio: '3/4', borderRadius: cardRadius }}
           >
             {person.photo ? (
               <Image src={person.photo} alt={person.name} fill className="object-cover object-top" />
@@ -241,7 +241,7 @@ function StackedCenter({ invitation, tokens, cardRadius }: { invitation: Invitat
 
 // ── Variant: horizontal-card ──────────────────────────────────────────────────
 
-function HorizontalCard({ invitation, tokens, cardRadius }: { invitation: Invitation; tokens: ReturnType<typeof useThemeTokens>; cardRadius: string }) {
+function HorizontalCard({ invitation, tokens, cardRadius, cardBg }: { invitation: Invitation; tokens: ReturnType<typeof useThemeTokens>; cardRadius: string; cardBg: React.CSSProperties }) {
   const { mempelai1Name, mempelai2Name, couplePhotoUrl, mempelai1PhotoUrl, mempelai2PhotoUrl,
           mempelai1Parent, mempelai2Parent, mempelai1Instagram, mempelai2Instagram,
           mempelai1Role, mempelai2Role } = invitation
@@ -259,7 +259,7 @@ function HorizontalCard({ invitation, tokens, cardRadius }: { invitation: Invita
         <div
           key={person.name}
           className="flex items-center gap-4 p-4 border"
-          style={{ borderRadius: cardRadius, backgroundColor: container, borderColor: `${outline}30` }}
+          style={{ ...cardBg, borderRadius: cardRadius }}
         >
           {/* Circular photo */}
           <div
@@ -303,10 +303,11 @@ function HorizontalCard({ invitation, tokens, cardRadius }: { invitation: Invita
 
 export default function CoupleSection({ invitation, theme = {} }: CoupleSectionProps) {
   const tokens = useThemeTokens(theme)
-  const { primary, secondary, surface, container, text, muted, heading, body } = tokens
+  const { primary, secondary, surface, container, text, muted, outline, heading, body } = tokens
 
   const coupleStyle = theme.coupleStyle ?? 'pill-cards'
   const cardRadius  = cardShapeRadius(theme.cardShape)
+  const cardBg      = cardBgStyle(theme.cardBackground, container, outline, primary)
   const headerStyle = theme.sectionHeaderStyle ?? 'centered-serif'
 
   return (
@@ -339,16 +340,16 @@ export default function CoupleSection({ invitation, theme = {} }: CoupleSectionP
 
         {/* Couple layout variant */}
         {coupleStyle === 'portrait-row' && (
-          <PortraitRow invitation={invitation} tokens={tokens} cardRadius={cardRadius} />
+          <PortraitRow invitation={invitation} tokens={tokens} cardRadius={cardRadius} cardBg={cardBg} />
         )}
         {coupleStyle === 'stacked-center' && (
           <StackedCenter invitation={invitation} tokens={tokens} cardRadius={cardRadius} />
         )}
         {coupleStyle === 'horizontal-card' && (
-          <HorizontalCard invitation={invitation} tokens={tokens} cardRadius={cardRadius} />
+          <HorizontalCard invitation={invitation} tokens={tokens} cardRadius={cardRadius} cardBg={cardBg} />
         )}
         {(coupleStyle === 'pill-cards' || !['portrait-row', 'stacked-center', 'horizontal-card'].includes(coupleStyle)) && (
-          <PillCards invitation={invitation} tokens={tokens} />
+          <PillCards invitation={invitation} tokens={tokens} cardBg={cardBg} />
         )}
       </div>
     </section>

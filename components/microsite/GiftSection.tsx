@@ -19,7 +19,7 @@
 import { useState } from 'react'
 import type { GiftAccount } from '@/lib/types'
 import type { ThemeConfig } from '@/lib/utils/theme'
-import { cardShapeRadius } from '@/lib/utils/theme'
+import { cardShapeRadius, cardBgStyle } from '@/lib/utils/theme'
 import SectionHeader from '@/components/microsite/SectionHeader'
 
 interface GiftSectionProps {
@@ -198,10 +198,10 @@ function AtmCard({ account, primary, secondary, heading, body }: {
 
 // ── Simple list item ──────────────────────────────────────────────────────────
 
-function SimpleListItem({ account, primary, secondary, container, outline, text, muted, heading, body, cardRadius }: {
+function SimpleListItem({ account, primary, secondary, outline, text, muted, heading, body, cardRadius, cardBg }: {
   account: GiftAccount
-  primary: string; secondary: string; container: string; outline: string
-  text: string; muted: string; heading: string; body: string; cardRadius: string
+  primary: string; secondary: string; outline: string;
+  text: string; muted: string; heading: string; body: string; cardRadius: string; cardBg: React.CSSProperties
 }) {
   const [copied, setCopied] = useState(false)
 
@@ -216,7 +216,7 @@ function SimpleListItem({ account, primary, secondary, container, outline, text,
   return (
     <div
       className="flex items-center gap-4 p-4 border"
-      style={{ backgroundColor: container, borderColor: `${outline}30`, borderRadius: cardRadius }}
+      style={{ ...cardBg, borderRadius: cardRadius }}
     >
       {/* Bank initial badge */}
       <div
@@ -286,6 +286,7 @@ export default function GiftSection({ giftAccounts, theme = {} }: GiftSectionPro
 
   const giftStyle  = theme.giftStyle ?? 'atm-card'
   const cardRadius = cardShapeRadius(theme.cardShape)
+  const cardBg     = cardBgStyle(theme.cardBackground, container, outline, primary)
   const headerStyle = theme.sectionHeaderStyle ?? 'centered-serif'
 
   return (
@@ -320,13 +321,13 @@ export default function GiftSection({ giftAccounts, theme = {} }: GiftSectionPro
                 account={account}
                 primary={primary}
                 secondary={secondary}
-                container={container}
                 outline={outline}
                 text={text}
                 muted={muted}
                 heading={heading}
                 body={body}
                 cardRadius={cardRadius}
+                cardBg={cardBg}
               />
             ) : (
               <AtmCard

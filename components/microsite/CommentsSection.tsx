@@ -10,6 +10,7 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import type { Invitation, Comment } from '@/lib/types'
 import type { ThemeConfig } from '@/lib/utils/theme'
+import { cardShapeRadius, cardBgStyle } from '@/lib/utils/theme'
 
 interface CommentsSectionProps {
   invitation: Invitation
@@ -145,6 +146,9 @@ export default function CommentsSection({ invitation, theme = {} }: CommentsSect
   const body    = theme.contentFont ?? 'Manrope'
   const isStitch = theme.heroStyle === 'stitch-olive'
 
+  const cardRadius = cardShapeRadius(theme.cardShape)
+  const cardBg     = cardBgStyle(theme.cardBackground, surfaceContainer, mutedColor, primary)
+
   return (
     <section
       className="py-16 px-4"
@@ -175,7 +179,7 @@ export default function CommentsSection({ invitation, theme = {} }: CommentsSect
             </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} noValidate className="space-y-6 mb-10" style={{ backgroundColor: surfaceContainer, padding: '2rem', borderRadius: isStitch ? '0.75rem' : '0', border: `1px solid ${mutedColor}30` }}>
+          <form onSubmit={handleSubmit} noValidate className="space-y-6 mb-10 border" style={{ ...cardBg, padding: '2rem', borderRadius: cardRadius }}>
             {/* Guest name */}
             <div>
               <label htmlFor="comment-guest-name" className="block text-xs tracking-widest uppercase mb-2" style={{ color: mutedColor, fontFamily: `"${body}", sans-serif` }}>
@@ -249,11 +253,11 @@ export default function CommentsSection({ invitation, theme = {} }: CommentsSect
             {comments.map((comment, idx) => (
               <article
                 key={comment.id}
-                className="p-6"
+                className="p-6 border"
                 style={{
-                  backgroundColor: surfaceContainer,
+                  ...cardBg,
                   borderLeft: `4px solid ${idx % 2 === 0 ? primary : mutedColor}`,
-                  borderRadius: isStitch ? '0 0.5rem 0.5rem 0' : '0',
+                  borderRadius: cardRadius,
                 }}
               >
                 <div className="flex items-center justify-between mb-2">

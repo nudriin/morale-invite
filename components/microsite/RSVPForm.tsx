@@ -14,6 +14,7 @@
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import type { ThemeConfig } from '@/lib/utils/theme'
+import { cardShapeRadius, cardBgStyle } from '@/lib/utils/theme'
 
 interface RSVPFormProps {
   invitationId: string
@@ -45,6 +46,9 @@ export default function RSVPForm({ invitationId, theme = {} }: RSVPFormProps) {
   const outline   = theme.outlineColor          ?? '#c7c7bb'
   const heading   = theme.headingFont           ?? 'Noto Serif'
   const body      = theme.contentFont           ?? 'Manrope'
+
+  const cardRadius = cardShapeRadius(theme.cardShape)
+  const cardBg     = cardBgStyle(theme.cardBackground, container, outline, primary)
 
   function validate() {
     const e: Partial<Record<keyof FormState, string>> = {}
@@ -132,7 +136,7 @@ export default function RSVPForm({ invitationId, theme = {} }: RSVPFormProps) {
         </div>
 
         {/* Form card */}
-        <div className="p-8 rounded-xl border" style={{ backgroundColor: container, borderColor: `${outline}40` }}>
+        <div className="p-8 border" style={{ ...cardBg, borderRadius: cardRadius }}>
           <form onSubmit={handleSubmit} noValidate className="space-y-6">
 
             {/* Name */}

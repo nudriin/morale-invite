@@ -16,7 +16,7 @@
 import { useState, useEffect } from 'react'
 import type { Event } from '@/lib/types'
 import type { ThemeConfig } from '@/lib/utils/theme'
-import { cardShapeRadius } from '@/lib/utils/theme'
+import { cardShapeRadius, cardBgStyle } from '@/lib/utils/theme'
 import SectionHeader from '@/components/microsite/SectionHeader'
 
 interface EventsSectionProps {
@@ -129,10 +129,11 @@ function MapsButton({ href, name, primary, body, radius }: {
 
 // ── Variant: card-centered (default) ─────────────────────────────────────────
 
-function CardCentered({ sorted, tokens, cardRadius }: {
+function CardCentered({ sorted, tokens, cardRadius, cardBg }: {
   sorted: Event[]
   tokens: ReturnType<typeof useTokens>
   cardRadius: string
+  cardBg: React.CSSProperties
 }) {
   const { primary, secondary, surface, container, text, muted, outline, heading, body } = tokens
   return (
@@ -150,7 +151,7 @@ function CardCentered({ sorted, tokens, cardRadius }: {
 
           <div
             className="border p-5 text-center space-y-4"
-            style={{ backgroundColor: container, borderColor: `${outline}30`, borderRadius: cardRadius }}
+            style={{ ...cardBg, borderRadius: cardRadius }}
           >
             {/* Date */}
             <div className="space-y-0.5">
@@ -189,10 +190,11 @@ function CardCentered({ sorted, tokens, cardRadius }: {
 
 // ── Variant: timeline-left ────────────────────────────────────────────────────
 
-function TimelineLeft({ sorted, tokens, cardRadius }: {
+function TimelineLeft({ sorted, tokens, cardRadius, cardBg }: {
   sorted: Event[]
   tokens: ReturnType<typeof useTokens>
   cardRadius: string
+  cardBg: React.CSSProperties
 }) {
   const { primary, secondary, surface, container, text, muted, outline, heading, body } = tokens
   return (
@@ -214,7 +216,7 @@ function TimelineLeft({ sorted, tokens, cardRadius }: {
             />
             <div
               className="border p-4 space-y-2"
-              style={{ backgroundColor: container, borderColor: `${outline}30`, borderRadius: cardRadius }}
+              style={{ ...cardBg, borderRadius: cardRadius }}
             >
               <h3 className="text-base font-semibold" style={{ color: primary, fontFamily: `"${heading}", Georgia, serif` }}>
                 {event.name}
@@ -284,10 +286,11 @@ function MinimalList({ sorted, tokens }: {
 
 // ── Variant: split-date ───────────────────────────────────────────────────────
 
-function SplitDate({ sorted, tokens, cardRadius }: {
+function SplitDate({ sorted, tokens, cardRadius, cardBg }: {
   sorted: Event[]
   tokens: ReturnType<typeof useTokens>
   cardRadius: string
+  cardBg: React.CSSProperties
 }) {
   const { primary, secondary, surface, container, text, muted, outline, heading, body } = tokens
   return (
@@ -298,7 +301,7 @@ function SplitDate({ sorted, tokens, cardRadius }: {
           <div
             key={event.id}
             className="flex gap-0 overflow-hidden border"
-            style={{ borderColor: `${outline}30`, borderRadius: cardRadius }}
+            style={{ ...cardBg, borderRadius: cardRadius }}
           >
             {/* Left: large date block */}
             <div
@@ -317,7 +320,7 @@ function SplitDate({ sorted, tokens, cardRadius }: {
             </div>
 
             {/* Right: event details */}
-            <div className="flex-1 p-4 space-y-1" style={{ backgroundColor: container }}>
+            <div className="flex-1 p-4 space-y-1" style={{ backgroundColor: 'transparent' }}>
               <h3 className="text-base font-semibold leading-tight" style={{ color: primary, fontFamily: `"${heading}", Georgia, serif` }}>
                 {event.name}
               </h3>
@@ -376,6 +379,7 @@ export default function EventsSection({ events, theme = {} }: EventsSectionProps
 
   const eventsStyle  = theme.eventsStyle  ?? 'card-centered'
   const cardRadius   = cardShapeRadius(theme.cardShape)
+  const cardBg       = cardBgStyle(theme.cardBackground, container, outline, primary)
   const headerStyle  = theme.sectionHeaderStyle ?? 'centered-serif'
   const firstDate    = sorted[0]?.eventDate
 
@@ -409,16 +413,16 @@ export default function EventsSection({ events, theme = {} }: EventsSectionProps
 
         {/* Layout variant */}
         {eventsStyle === 'timeline-left' && (
-          <TimelineLeft sorted={sorted} tokens={tokens} cardRadius={cardRadius} />
+          <TimelineLeft sorted={sorted} tokens={tokens} cardRadius={cardRadius} cardBg={cardBg} />
         )}
         {eventsStyle === 'minimal-list' && (
           <MinimalList sorted={sorted} tokens={tokens} />
         )}
         {eventsStyle === 'split-date' && (
-          <SplitDate sorted={sorted} tokens={tokens} cardRadius={cardRadius} />
+          <SplitDate sorted={sorted} tokens={tokens} cardRadius={cardRadius} cardBg={cardBg} />
         )}
         {(eventsStyle === 'card-centered' || !['timeline-left', 'minimal-list', 'split-date'].includes(eventsStyle)) && (
-          <CardCentered sorted={sorted} tokens={tokens} cardRadius={cardRadius} />
+          <CardCentered sorted={sorted} tokens={tokens} cardRadius={cardRadius} cardBg={cardBg} />
         )}
       </div>
     </section>
