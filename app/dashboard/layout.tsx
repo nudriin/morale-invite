@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import DashboardShell from '@/components/layouts/DashboardShell'
@@ -35,3 +36,4 @@ export default async function DashboardLayout({
     </DashboardShell>
   )
 }
+

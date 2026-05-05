@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import GlobalSettingsForm from '@/components/forms/GlobalSettingsForm'
@@ -171,3 +172,4 @@ export default async function SettingsPage({ params }: SettingsPageProps) {
     </div>
   )
 }
+

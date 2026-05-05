@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import ThemeSelector from '@/components/forms/ThemeSelector'
@@ -49,3 +50,4 @@ export default async function ThemePage({ params }: ThemePageProps) {
     </div>
   )
 }
+

@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import CoupleInfoForm from '@/components/forms/CoupleInfoForm'
@@ -77,3 +78,4 @@ export default async function CoupleInfoPage({ params }: CoupleInfoPageProps) {
     </div>
   )
 }
+

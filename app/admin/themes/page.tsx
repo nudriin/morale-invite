@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic'
 import { createClient } from '@/lib/supabase/server'
 import AdminThemesClient from './AdminThemesClient'
 import type { Theme } from '@/lib/types'
@@ -43,3 +44,4 @@ export default async function AdminThemesPage() {
     </div>
   )
 }
+

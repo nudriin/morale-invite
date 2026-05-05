@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import EditorNav from '@/components/layouts/EditorNav'
@@ -74,3 +75,4 @@ export default async function EditorLayout({ children, params }: EditorLayoutPro
     </div>
   )
 }
+

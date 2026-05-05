@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import GalleryManager from '@/components/forms/GalleryManager'
@@ -68,3 +69,4 @@ export default async function GalleryPage({ params }: GalleryPageProps) {
     </div>
   )
 }
+

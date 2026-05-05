@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import LoveStoryManager from '@/components/forms/LoveStoryManager'
@@ -69,3 +70,4 @@ export default async function LoveStoryPage({ params }: LoveStoryPageProps) {
     </div>
   )
 }
+
