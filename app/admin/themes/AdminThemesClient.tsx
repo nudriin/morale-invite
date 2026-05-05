@@ -1,9 +1,20 @@
 'use client'
 
 import { useState } from 'react'
-import { adminService } from '@/lib/services/admin.service'
 import type { Theme } from '@/lib/types'
-import type { ThemeData } from '@/lib/services/admin.service'
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+interface ThemeData {
+  name: string
+  description: string
+  previewImageUrl: string
+  isFree: boolean
+  isActive: boolean
+  config: Record<string, unknown>
+}
 
 // ---------------------------------------------------------------------------
 // Props
@@ -112,30 +123,46 @@ export default function AdminThemesClient({ initialThemes }: AdminThemesClientPr
 
     const data: ThemeData = { ...formData, config: parsedConfig }
 
-    let result
-    if (editingTheme) {
-      result = await adminService.updateTheme(editingTheme.id, data)
-    } else {
-      result = await adminService.createTheme(data)
+    try {
+      let response: Response
+      if (editingTheme) {
+        // Update existing theme
+        response = await fetch(`/api/admin/themes/${editingTheme.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        })
+      } else {
+        // Create new theme
+        response = await fetch('/api/admin/themes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        })
+      }
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || 'Gagal menyimpan tema.')
+      }
+
+      const result = await response.json()
+
+      if (editingTheme) {
+        setThemes((prev) => prev.map((t) => (t.id === editingTheme.id ? result.data : t)))
+        setActionSuccess('Tema berhasil diperbarui.')
+      } else {
+        setThemes((prev) => [...prev, result.data])
+        setActionSuccess('Tema berhasil ditambahkan.')
+      }
+
+      setShowForm(false)
+      setTimeout(() => setActionSuccess(null), 3000)
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Gagal menyimpan tema.')
+    } finally {
+      setIsSaving(false)
     }
-
-    setIsSaving(false)
-
-    if (result.error || !result.data) {
-      setSaveError(result.error ?? 'Gagal menyimpan tema.')
-      return
-    }
-
-    if (editingTheme) {
-      setThemes((prev) => prev.map((t) => (t.id === editingTheme.id ? result.data! : t)))
-      setActionSuccess('Tema berhasil diperbarui.')
-    } else {
-      setThemes((prev) => [...prev, result.data!])
-      setActionSuccess('Tema berhasil ditambahkan.')
-    }
-
-    setShowForm(false)
-    setTimeout(() => setActionSuccess(null), 3000)
   }
 
   // -------------------------------------------------------------------------
@@ -145,17 +172,31 @@ export default function AdminThemesClient({ initialThemes }: AdminThemesClientPr
   async function handleToggleActive(theme: Theme) {
     setTogglingId(theme.id)
 
-    const result = await adminService.toggleThemeActive(theme.id, !theme.isActive)
+    try {
+      const response = await fetch(`/api/admin/themes/${theme.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: !theme.isActive }),
+      })
 
-    setTogglingId(null)
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || 'Gagal mengubah status tema.')
+      }
 
-    if (result.error || !result.data) return
+      const result = await response.json()
 
-    setThemes((prev) => prev.map((t) => (t.id === theme.id ? result.data! : t)))
-    setActionSuccess(
-      result.data.isActive ? 'Tema berhasil diaktifkan.' : 'Tema berhasil dinonaktifkan.',
-    )
-    setTimeout(() => setActionSuccess(null), 3000)
+      setThemes((prev) => prev.map((t) => (t.id === theme.id ? result.data : t)))
+      setActionSuccess(
+        result.data.isActive ? 'Tema berhasil diaktifkan.' : 'Tema berhasil dinonaktifkan.',
+      )
+      setTimeout(() => setActionSuccess(null), 3000)
+    } catch (error) {
+      console.error('Error toggling theme:', error)
+      // Could show error message to user here
+    } finally {
+      setTogglingId(null)
+    }
   }
 
   // -------------------------------------------------------------------------

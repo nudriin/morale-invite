@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useState } from 'react'
-import { adminService } from '@/lib/services/admin.service'
 import type { AdminUser } from '@/lib/services/admin.service'
 
 // ---------------------------------------------------------------------------
@@ -18,11 +17,7 @@ interface AdminUsersClientProps {
 
 /**
  * AdminUsersClient — client component for managing users.
- *
- * Features:
- *  - Display list of all users with email, plan, role
- *  - View details button (shows user invitations)
- *  - Deactivate/reactivate account with confirmation
+ * Uses API routes for mutations (requires service role on server).
  *
  * Requirements: 16.2, 16.3, 16.6
  */
@@ -39,7 +34,7 @@ export default function AdminUsersClient({ initialUsers }: AdminUsersClientProps
   const [actionSuccess, setActionSuccess] = useState<string | null>(null)
 
   // -------------------------------------------------------------------------
-  // View details
+  // View details — uses API route
   // -------------------------------------------------------------------------
 
   async function handleViewDetails(userId: string) {
@@ -53,17 +48,33 @@ export default function AdminUsersClient({ initialUsers }: AdminUsersClientProps
     setIsLoadingDetails(true)
     setUserDetails(null)
 
-    const result = await adminService.getUserDetails(userId)
+    setSelectedUserId(userId)
+    setIsLoadingDetails(true)
+    setUserDetails(null)
 
-    if (result.data) {
-      setUserDetails({ invitations: result.data.invitations })
+    try {
+      const res = await fetch(`/api/admin/users/${userId}`)
+      const json = await res.json()
+      if (res.ok) {
+        setUserDetails({
+          invitations: (json.invitations ?? []).map((inv: Record<string, unknown>) => ({
+            id: inv.id,
+            slug: inv.slug,
+            title: inv.title,
+            isPublished: inv.is_published,
+            createdAt: inv.created_at,
+          })),
+        })
+      }
+    } catch {
+      // silently fail
     }
 
     setIsLoadingDetails(false)
   }
 
   // -------------------------------------------------------------------------
-  // Deactivate / reactivate
+  // Deactivate / reactivate — uses API route
   // -------------------------------------------------------------------------
 
   async function handleConfirmDeactivate() {
@@ -75,16 +86,26 @@ export default function AdminUsersClient({ initialUsers }: AdminUsersClientProps
     setIsDeactivating(true)
     setActionError(null)
 
-    const result = user.isDeactivated
-      ? await adminService.reactivateUser(deactivateDialogUserId)
-      : await adminService.deactivateUser(deactivateDialogUserId)
+    try {
+      const res = await fetch(`/api/admin/users/${deactivateDialogUserId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: user.isDeactivated ? 'reactivate' : 'deactivate' }),
+      })
+      const json = await res.json()
 
-    setIsDeactivating(false)
-
-    if (result.error) {
-      setActionError(result.error)
+      if (!res.ok) {
+        setActionError(json.error ?? 'Gagal memproses permintaan.')
+        setIsDeactivating(false)
+        return
+      }
+    } catch {
+      setActionError('Terjadi kesalahan jaringan.')
+      setIsDeactivating(false)
       return
     }
+
+    setIsDeactivating(false)
 
     // Update local state
     setUsers((prev) =>

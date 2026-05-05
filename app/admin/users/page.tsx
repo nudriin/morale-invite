@@ -1,16 +1,16 @@
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import AdminUsersClient from './AdminUsersClient'
 
 /**
  * Admin users management page — Server Component.
- * Fetches all users server-side and passes to client component.
+ * Uses service role client to list all auth users.
  *
  * Requirements: 16.2, 16.3, 16.6
  */
 export default async function AdminUsersPage() {
-  const supabase = await createClient()
+  const supabase = createAdminClient()
 
-  // Fetch all users via admin API
+  // Fetch all users via admin API (requires service role key)
   const { data, error } = await supabase.auth.admin.listUsers()
 
   const users = (data?.users ?? []).map((u) => {
@@ -34,7 +34,7 @@ export default async function AdminUsersPage() {
         <h1 className="text-2xl font-bold text-gray-900">Manajemen Pengguna</h1>
         <p className="mt-1 text-sm text-gray-500">
           {error
-            ? 'Gagal memuat daftar pengguna.'
+            ? `Gagal memuat daftar pengguna: ${error.message}`
             : `${users.length} pengguna terdaftar`}
         </p>
       </div>
