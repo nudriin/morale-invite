@@ -9,14 +9,6 @@ import { invitationService } from '@/lib/services/invitation.service'
 import { storageService, BUCKETS } from '@/lib/services/storage.service'
 import type { Invitation } from '@/lib/types'
 
-// ---------------------------------------------------------------------------
-// Zod schema
-// ---------------------------------------------------------------------------
-
-/**
- * Social media URL: must be a valid URL when provided, or empty string.
- * Requirements: 3.6, 3.7
- */
 const optionalUrl = z
   .string()
   .optional()
@@ -25,13 +17,15 @@ const optionalUrl = z
     { message: 'Masukkan URL yang valid (contoh: https://instagram.com/username)' },
   )
 
-/**
- * Zod schema for the couple information form.
- * Requirements: 3.1, 3.2, 3.6, 3.7
- */
 const coupleInfoSchema = z.object({
   mempelai1Name: z.string().min(1, 'Nama Mempelai 1 wajib diisi'),
   mempelai2Name: z.string().min(1, 'Nama Mempelai 2 wajib diisi'),
+  mempelai1Parent: z.string().optional(),
+  mempelai2Parent: z.string().optional(),
+  mempelai1Instagram: z.string().optional(),
+  mempelai2Instagram: z.string().optional(),
+  mempelai1Role: z.string().optional(),
+  mempelai2Role: z.string().optional(),
   subtitle: z.string().optional(),
   socialMedia: z.object({
     instagram: optionalUrl,
@@ -44,44 +38,71 @@ const coupleInfoSchema = z.object({
 
 type CoupleInfoFormValues = z.infer<typeof coupleInfoSchema>
 
-// ---------------------------------------------------------------------------
-// Props
-// ---------------------------------------------------------------------------
-
 interface CoupleInfoFormProps {
   invitation: Invitation
 }
 
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
+// Reusable photo upload sub-component
+function PhotoUpload({
+  label,
+  preview,
+  onFileChange,
+  error,
+  inputId,
+}: {
+  label: string
+  preview: string | null
+  onFileChange: (file: File) => void
+  error: string | null
+  inputId: string
+}) {
+  const ref = useRef<HTMLInputElement>(null)
 
-/**
- * CoupleInfoForm — client component for editing couple information.
- *
- * Features:
- *  - React Hook Form + Zod validation
- *  - Photo upload with preview (validates type and size via storageService)
- *  - Social media link inputs with URL format validation
- *  - Saves via invitationService.updateInvitation
- *
- * Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7
- */
+  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const validation = storageService.validateImage(file)
+    if (!validation.valid) return
+    onFileChange(file)
+    if (ref.current) ref.current.value = ''
+  }
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <div
+        className="w-24 h-24 rounded-full overflow-hidden border-2 border-dmc-163/20 bg-ivory flex items-center justify-center"
+        aria-label={label}
+      >
+        {preview ? (
+          <Image src={preview} alt={label} width={96} height={96} className="w-full h-full object-cover" unoptimized={preview.startsWith('blob:')} />
+        ) : (
+          <svg className="h-8 w-8 text-accent-mid/40" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+        )}
+      </div>
+      <input ref={ref} id={inputId} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleChange} className="sr-only" aria-label={`Pilih ${label}`} />
+      <label htmlFor={inputId} className="cursor-pointer text-xs text-accent-dark border border-dmc-163/20 px-3 py-1 hover:bg-accent-light/30 transition-colors">
+        Pilih Foto
+      </label>
+      {error && <p className="text-xs text-red-500" role="alert">{error}</p>}
+      <p className="text-xs text-accent-mid/60">JPEG, PNG, WebP. Maks 2MB</p>
+    </div>
+  )
+}
+
 export default function CoupleInfoForm({ invitation }: CoupleInfoFormProps) {
-  // -------------------------------------------------------------------------
-  // Form state
-  // -------------------------------------------------------------------------
-
-  const {
-    register,
-    handleSubmit,
-    getValues,
-    formState: { errors, isDirty, isSubmitting },
-  } = useForm<CoupleInfoFormValues>({
+  const { register, handleSubmit, getValues, formState: { errors, isDirty, isSubmitting } } = useForm<CoupleInfoFormValues>({
     resolver: zodResolver(coupleInfoSchema),
     defaultValues: {
       mempelai1Name: invitation.mempelai1Name ?? '',
       mempelai2Name: invitation.mempelai2Name ?? '',
+      mempelai1Parent: invitation.mempelai1Parent ?? '',
+      mempelai2Parent: invitation.mempelai2Parent ?? '',
+      mempelai1Instagram: invitation.mempelai1Instagram ?? '',
+      mempelai2Instagram: invitation.mempelai2Instagram ?? '',
+      mempelai1Role: invitation.mempelai1Role ?? 'Putri dari',
+      mempelai2Role: invitation.mempelai2Role ?? 'Putra dari',
       subtitle: invitation.subtitle ?? '',
       socialMedia: {
         instagram: invitation.socialMedia?.instagram ?? '',
@@ -93,713 +114,331 @@ export default function CoupleInfoForm({ invitation }: CoupleInfoFormProps) {
     },
   })
 
-  // -------------------------------------------------------------------------
-  // Photo upload state
-  // -------------------------------------------------------------------------
+  // Individual photo states
+  const [photo1Preview, setPhoto1Preview] = useState<string | null>(invitation.mempelai1PhotoUrl ?? null)
+  const [photo1File, setPhoto1File] = useState<File | null>(null)
+  const [photo1Error, setPhoto1Error] = useState<string | null>(null)
 
-  const [photoPreview, setPhotoPreview] = useState<string | null>(
-    invitation.couplePhotoUrl ?? null,
-  )
-  const [photoFile, setPhotoFile] = useState<File | null>(null)
-  const [photoError, setPhotoError] = useState<string | null>(null)
-  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false)
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [photo2Preview, setPhoto2Preview] = useState<string | null>(invitation.mempelai2PhotoUrl ?? null)
+  const [photo2File, setPhoto2File] = useState<File | null>(null)
+  const [photo2Error, setPhoto2Error] = useState<string | null>(null)
 
-  // -------------------------------------------------------------------------
-  // Save state
-  // -------------------------------------------------------------------------
+  // Shared couple photo
+  const [couplePreview, setCouplePreview] = useState<string | null>(invitation.couplePhotoUrl ?? null)
+  const [coupleFile, setCoupleFile] = useState<File | null>(null)
+  const [coupleError, setCoupleError] = useState<string | null>(null)
+  const coupleInputRef = useRef<HTMLInputElement>(null)
 
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saveSuccess, setSaveSuccess] = useState(false)
-
-  // Auto-save status: null = idle, 'saving' = in progress, 'saved' = success, 'error' = failed
   const [autoSaveStatus, setAutoSaveStatus] = useState<'saving' | 'saved' | 'error' | null>(null)
-  const [autoSaveError, setAutoSaveError] = useState<string | null>(null)
+  const [isUploadingPhotos, setIsUploadingPhotos] = useState(false)
 
-  // Clear manual success message after 3 seconds
   useEffect(() => {
     if (!saveSuccess) return
-    const timer = setTimeout(() => setSaveSuccess(false), 3000)
-    return () => clearTimeout(timer)
+    const t = setTimeout(() => setSaveSuccess(false), 3000)
+    return () => clearTimeout(t)
   }, [saveSuccess])
 
-  // Clear auto-save "saved" status after 3 seconds
   useEffect(() => {
     if (autoSaveStatus !== 'saved') return
-    const timer = setTimeout(() => setAutoSaveStatus(null), 3000)
-    return () => clearTimeout(timer)
+    const t = setTimeout(() => setAutoSaveStatus(null), 3000)
+    return () => clearTimeout(t)
   }, [autoSaveStatus])
 
-  // Clear auto-save error after 5 seconds
-  useEffect(() => {
-    if (!autoSaveError) return
-    const timer = setTimeout(() => setAutoSaveError(null), 5000)
-    return () => clearTimeout(timer)
-  }, [autoSaveError])
-
-  // -------------------------------------------------------------------------
-  // Auto-save: debounced 30-second timer when form is dirty
-  // Only saves text fields — photo upload is manual-only
-  // Requirements: 18.1, 18.2, 18.3, 18.4, 18.5, 20.5, 20.6
-  // -------------------------------------------------------------------------
+  // Auto-save text fields
   useEffect(() => {
     if (!isDirty) return
-
     const timer = setTimeout(async () => {
-      const values = getValues()
+      const v = getValues()
       setAutoSaveStatus('saving')
-      setAutoSaveError(null)
+      const result = await invitationService.updateInvitation(invitation.id, {
+        mempelai1Name: v.mempelai1Name.trim(),
+        mempelai2Name: v.mempelai2Name.trim(),
+        mempelai1Parent: v.mempelai1Parent?.trim() || null,
+        mempelai2Parent: v.mempelai2Parent?.trim() || null,
+        mempelai1Instagram: v.mempelai1Instagram?.trim() || null,
+        mempelai2Instagram: v.mempelai2Instagram?.trim() || null,
+        mempelai1Role: v.mempelai1Role?.trim() || 'Putri dari',
+        mempelai2Role: v.mempelai2Role?.trim() || 'Putra dari',
+        subtitle: v.subtitle?.trim() || null,
+        socialMedia: {
+          instagram: v.socialMedia.instagram?.trim() || undefined,
+          tiktok: v.socialMedia.tiktok?.trim() || undefined,
+          facebook: v.socialMedia.facebook?.trim() || undefined,
+          x: v.socialMedia.x?.trim() || undefined,
+          youtube: v.socialMedia.youtube?.trim() || undefined,
+        },
+      })
+      setAutoSaveStatus(result.error ? 'error' : 'saved')
+    }, 30000)
+    return () => clearTimeout(timer)
+  }, [isDirty, getValues, invitation.id])
 
-      const socialMedia = {
+  function handlePhoto1Change(file: File) {
+    setPhoto1Error(null)
+    const v = storageService.validateImage(file)
+    if (!v.valid) { setPhoto1Error(v.error ?? 'File tidak valid'); return }
+    setPhoto1Preview(URL.createObjectURL(file))
+    setPhoto1File(file)
+  }
+
+  function handlePhoto2Change(file: File) {
+    setPhoto2Error(null)
+    const v = storageService.validateImage(file)
+    if (!v.valid) { setPhoto2Error(v.error ?? 'File tidak valid'); return }
+    setPhoto2Preview(URL.createObjectURL(file))
+    setPhoto2File(file)
+  }
+
+  function handleCoupleChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setCoupleError(null)
+    const v = storageService.validateImage(file)
+    if (!v.valid) { setCoupleError(v.error ?? 'File tidak valid'); if (coupleInputRef.current) coupleInputRef.current.value = ''; return }
+    setCouplePreview(URL.createObjectURL(file))
+    setCoupleFile(file)
+  }
+
+  async function onSubmit(values: CoupleInfoFormValues) {
+    setSaveError(null)
+    setSaveSuccess(false)
+    setIsUploadingPhotos(true)
+
+    let mempelai1PhotoUrl = invitation.mempelai1PhotoUrl
+    let mempelai2PhotoUrl = invitation.mempelai2PhotoUrl
+    let couplePhotoUrl = invitation.couplePhotoUrl
+
+    // Upload individual photos
+    if (photo1File) {
+      const r = await storageService.uploadImage(photo1File, BUCKETS.MEMPELAI_PHOTOS, invitation.userId, `${invitation.id}-1`)
+      if (r.error) { setSaveError(`Gagal upload foto mempelai 1: ${r.error}`); setIsUploadingPhotos(false); return }
+      mempelai1PhotoUrl = r.data
+    }
+    if (photo2File) {
+      const r = await storageService.uploadImage(photo2File, BUCKETS.MEMPELAI_PHOTOS, invitation.userId, `${invitation.id}-2`)
+      if (r.error) { setSaveError(`Gagal upload foto mempelai 2: ${r.error}`); setIsUploadingPhotos(false); return }
+      mempelai2PhotoUrl = r.data
+    }
+    if (coupleFile) {
+      const r = await storageService.uploadImage(coupleFile, BUCKETS.COUPLE_PHOTOS, invitation.userId, invitation.id)
+      if (r.error) { setSaveError(`Gagal upload foto pasangan: ${r.error}`); setIsUploadingPhotos(false); return }
+      couplePhotoUrl = r.data
+    }
+
+    setIsUploadingPhotos(false)
+
+    const result = await invitationService.updateInvitation(invitation.id, {
+      mempelai1Name: values.mempelai1Name.trim(),
+      mempelai2Name: values.mempelai2Name.trim(),
+      mempelai1Parent: values.mempelai1Parent?.trim() || null,
+      mempelai2Parent: values.mempelai2Parent?.trim() || null,
+      mempelai1Instagram: values.mempelai1Instagram?.trim() || null,
+      mempelai2Instagram: values.mempelai2Instagram?.trim() || null,
+      mempelai1Role: values.mempelai1Role?.trim() || 'Putri dari',
+      mempelai2Role: values.mempelai2Role?.trim() || 'Putra dari',
+      subtitle: values.subtitle?.trim() || null,
+      couplePhotoUrl,
+      mempelai1PhotoUrl,
+      mempelai2PhotoUrl,
+      socialMedia: {
         instagram: values.socialMedia.instagram?.trim() || undefined,
         tiktok: values.socialMedia.tiktok?.trim() || undefined,
         facebook: values.socialMedia.facebook?.trim() || undefined,
         x: values.socialMedia.x?.trim() || undefined,
         youtube: values.socialMedia.youtube?.trim() || undefined,
-      }
-
-      const result = await invitationService.updateInvitation(invitation.id, {
-        mempelai1Name: values.mempelai1Name.trim(),
-        mempelai2Name: values.mempelai2Name.trim(),
-        subtitle: values.subtitle?.trim() || null,
-        socialMedia,
-      })
-
-      if (result.error) {
-        setAutoSaveStatus('error')
-        setAutoSaveError(result.error)
-      } else {
-        setAutoSaveStatus('saved')
-      }
-    }, 30000) // 30 seconds
-
-    return () => clearTimeout(timer)
-  }, [isDirty, getValues, invitation.id])
-
-  // -------------------------------------------------------------------------
-  // Photo selection handler
-  // -------------------------------------------------------------------------
-
-  /**
-   * Validate and preview the selected photo.
-   * Requirements: 3.3, 3.4, 19.1, 19.2
-   */
-  function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    setPhotoError(null)
-
-    // Validate using storageService (type + size)
-    const validation = storageService.validateImage(file)
-    if (!validation.valid) {
-      setPhotoError(validation.error ?? 'File tidak valid.')
-      // Reset the input so the same file can be re-selected after fixing
-      if (fileInputRef.current) fileInputRef.current.value = ''
-      return
-    }
-
-    // Create a local preview URL
-    const objectUrl = URL.createObjectURL(file)
-    setPhotoPreview(objectUrl)
-    setPhotoFile(file)
-  }
-
-  // -------------------------------------------------------------------------
-  // Form submit handler
-  // -------------------------------------------------------------------------
-
-  /**
-   * Upload photo (if a new one was selected) then save all fields.
-   * Requirements: 3.3, 3.4, 3.5, 18.1, 18.2, 18.4, 18.5, 20.1
-   */
-  async function onSubmit(values: CoupleInfoFormValues) {
-    setSaveError(null)
-    setSaveSuccess(false)
-
-    let couplePhotoUrl = invitation.couplePhotoUrl
-
-    // Upload new photo if one was selected
-    if (photoFile) {
-      setIsUploadingPhoto(true)
-      const uploadResult = await storageService.uploadImage(
-        photoFile,
-        BUCKETS.COUPLE_PHOTOS,
-        invitation.userId,
-        invitation.id,
-      )
-      setIsUploadingPhoto(false)
-
-      if (uploadResult.error) {
-        setSaveError(`Gagal mengunggah foto: ${uploadResult.error}`)
-        return
-      }
-
-      couplePhotoUrl = uploadResult.data
-    }
-
-    // Build the update payload — strip empty social media strings to undefined
-    const socialMedia = {
-      instagram: values.socialMedia.instagram?.trim() || undefined,
-      tiktok: values.socialMedia.tiktok?.trim() || undefined,
-      facebook: values.socialMedia.facebook?.trim() || undefined,
-      x: values.socialMedia.x?.trim() || undefined,
-      youtube: values.socialMedia.youtube?.trim() || undefined,
-    }
-
-    const result = await invitationService.updateInvitation(invitation.id, {
-      mempelai1Name: values.mempelai1Name.trim(),
-      mempelai2Name: values.mempelai2Name.trim(),
-      subtitle: values.subtitle?.trim() || null,
-      couplePhotoUrl,
-      socialMedia,
+      },
     })
 
-    if (result.error) {
-      setSaveError(result.error)
-      return
-    }
-
-    // Clear the staged file — the saved URL is now the source of truth
-    setPhotoFile(null)
+    if (result.error) { setSaveError(result.error); return }
+    setPhoto1File(null); setPhoto2File(null); setCoupleFile(null)
     setSaveSuccess(true)
   }
 
-  // -------------------------------------------------------------------------
-  // Render
-  // -------------------------------------------------------------------------
+  const isBusy = isSubmitting || isUploadingPhotos
 
-  const isBusy = isSubmitting || isUploadingPhoto
+  const inputClass = (hasError: boolean) =>
+    `w-full border px-3 py-2 text-sm text-accent-ink placeholder-accent-mid/50 focus:outline-none focus:border-accent-dark bg-cream ${hasError ? 'border-red-400' : 'border-dmc-163/20'}`
+
+  const labelClass = 'block text-xs tracking-widest uppercase text-accent-mid mb-1.5'
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-8">
-      {/* ------------------------------------------------------------------ */}
-      {/* Section: Couple Names                                               */}
-      {/* ------------------------------------------------------------------ */}
-      <section aria-labelledby="couple-names-heading">
-        <h2
-          id="couple-names-heading"
-          className="text-lg font-semibold text-gray-900 mb-4"
-        >
-          Nama Mempelai
-        </h2>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          {/* Mempelai 1 */}
-          <div>
-            <label
-              htmlFor="mempelai1Name"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Nama Mempelai 1{' '}
-              <span className="text-rose-500" aria-hidden="true">
-                *
-              </span>
-            </label>
-            <input
-              id="mempelai1Name"
-              type="text"
-              {...register('mempelai1Name')}
-              placeholder="Contoh: Budi Santoso"
-              aria-required="true"
-              aria-describedby={
-                errors.mempelai1Name ? 'mempelai1Name-error' : undefined
-              }
-              className={`w-full rounded-lg border px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-1 ${
-                errors.mempelai1Name
-                  ? 'border-red-400 focus:border-red-500 focus:ring-red-500'
-                  : 'border-gray-300 focus:border-rose-500 focus:ring-rose-500'
-              }`}
-            />
-            {errors.mempelai1Name && (
-              <p
-                id="mempelai1Name-error"
-                className="mt-1.5 text-xs text-red-600"
-                role="alert"
-              >
-                {errors.mempelai1Name.message}
-              </p>
-            )}
-          </div>
+      {/* ── Per-person sections ─────────────────────────────────────────── */}
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
 
-          {/* Mempelai 2 */}
-          <div>
-            <label
-              htmlFor="mempelai2Name"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Nama Mempelai 2{' '}
-              <span className="text-rose-500" aria-hidden="true">
-                *
-              </span>
-            </label>
-            <input
-              id="mempelai2Name"
-              type="text"
-              {...register('mempelai2Name')}
-              placeholder="Contoh: Ani Rahayu"
-              aria-required="true"
-              aria-describedby={
-                errors.mempelai2Name ? 'mempelai2Name-error' : undefined
-              }
-              className={`w-full rounded-lg border px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-1 ${
-                errors.mempelai2Name
-                  ? 'border-red-400 focus:border-red-500 focus:ring-red-500'
-                  : 'border-gray-300 focus:border-rose-500 focus:ring-rose-500'
-              }`}
-            />
-            {errors.mempelai2Name && (
-              <p
-                id="mempelai2Name-error"
-                className="mt-1.5 text-xs text-red-600"
-                role="alert"
-              >
-                {errors.mempelai2Name.message}
-              </p>
-            )}
-          </div>
-        </div>
+        {/* Mempelai 1 */}
+        <section className="border border-dmc-163/15 bg-ivory p-5 space-y-4" aria-labelledby="m1-heading">
+          <h2 id="m1-heading" className="font-serif text-base font-medium text-accent-ink">Mempelai 1 (Wanita)</h2>
 
-        {/* Subtitle */}
-        <div className="mt-5">
-          <label
-            htmlFor="subtitle"
-            className="block text-sm font-medium text-gray-700 mb-1"
-          >
-            Subtitle{' '}
-            <span className="text-xs text-gray-400 font-normal">
-              (opsional — contoh: nama orang tua)
-            </span>
-          </label>
-          <input
-            id="subtitle"
-            type="text"
-            {...register('subtitle')}
-            placeholder="Contoh: Putra dari Bapak X & Ibu Y, Putri dari Bapak A & Ibu B"
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
+          <PhotoUpload
+            label="Foto Mempelai 1"
+            preview={photo1Preview}
+            onFileChange={handlePhoto1Change}
+            error={photo1Error}
+            inputId="photo1-input"
           />
-        </div>
-      </section>
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Section: Couple Photo                                               */}
-      {/* ------------------------------------------------------------------ */}
-      <section aria-labelledby="couple-photo-heading">
-        <h2
-          id="couple-photo-heading"
-          className="text-lg font-semibold text-gray-900 mb-4"
-        >
-          Foto Pasangan
-        </h2>
-
-        <div className="flex flex-col sm:flex-row gap-6 items-start">
-          {/* Preview */}
-          <div
-            className="flex-shrink-0 w-40 h-40 rounded-xl border-2 border-dashed border-gray-300 overflow-hidden bg-gray-50 flex items-center justify-center"
-            aria-label="Pratinjau foto pasangan"
-          >
-            {photoPreview ? (
-              <Image
-                src={photoPreview}
-                alt="Foto pasangan"
-                width={160}
-                height={160}
-                className="w-full h-full object-cover"
-                unoptimized={photoPreview.startsWith('blob:')}
-              />
-            ) : (
-              <div className="text-center p-4">
-                <svg
-                  className="mx-auto h-10 w-10 text-gray-300"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                  />
-                </svg>
-                <p className="mt-1 text-xs text-gray-400">Belum ada foto</p>
-              </div>
-            )}
+          <div>
+            <label htmlFor="m1name" className={labelClass}>Nama Lengkap *</label>
+            <input id="m1name" type="text" {...register('mempelai1Name')} placeholder="Nama lengkap" className={inputClass(!!errors.mempelai1Name)} />
+            {errors.mempelai1Name && <p className="mt-1 text-xs text-red-500" role="alert">{errors.mempelai1Name.message}</p>}
           </div>
 
-          {/* Upload controls */}
-          <div className="flex-1">
-            <input
-              ref={fileInputRef}
-              id="couple-photo-input"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={handlePhotoChange}
-              className="sr-only"
-              aria-label="Pilih foto pasangan"
-            />
-            <label
-              htmlFor="couple-photo-input"
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-within:ring-2 focus-within:ring-rose-500 focus-within:ring-offset-2"
-            >
-              <svg
-                className="h-4 w-4 text-gray-500"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
-                />
+          <div>
+            <label htmlFor="m1role" className={labelClass}>Label Peran</label>
+            <input id="m1role" type="text" {...register('mempelai1Role')} placeholder="Putri dari" className={inputClass(false)} />
+          </div>
+
+          <div>
+            <label htmlFor="m1parent" className={labelClass}>Nama Orang Tua</label>
+            <input id="m1parent" type="text" {...register('mempelai1Parent')} placeholder="Bapak X & Ibu Y" className={inputClass(false)} />
+          </div>
+
+          <div>
+            <label htmlFor="m1ig" className={labelClass}>Instagram</label>
+            <div className="flex items-center border border-dmc-163/20 bg-cream overflow-hidden">
+              <span className="px-2 text-accent-mid/60 text-sm">@</span>
+              <input id="m1ig" type="text" {...register('mempelai1Instagram')} placeholder="username" className="flex-1 px-2 py-2 text-sm text-accent-ink placeholder-accent-mid/50 focus:outline-none bg-transparent" />
+            </div>
+          </div>
+        </section>
+
+        {/* Mempelai 2 */}
+        <section className="border border-dmc-163/15 bg-ivory p-5 space-y-4" aria-labelledby="m2-heading">
+          <h2 id="m2-heading" className="font-serif text-base font-medium text-accent-ink">Mempelai 2 (Pria)</h2>
+
+          <PhotoUpload
+            label="Foto Mempelai 2"
+            preview={photo2Preview}
+            onFileChange={handlePhoto2Change}
+            error={photo2Error}
+            inputId="photo2-input"
+          />
+
+          <div>
+            <label htmlFor="m2name" className={labelClass}>Nama Lengkap *</label>
+            <input id="m2name" type="text" {...register('mempelai2Name')} placeholder="Nama lengkap" className={inputClass(!!errors.mempelai2Name)} />
+            {errors.mempelai2Name && <p className="mt-1 text-xs text-red-500" role="alert">{errors.mempelai2Name.message}</p>}
+          </div>
+
+          <div>
+            <label htmlFor="m2role" className={labelClass}>Label Peran</label>
+            <input id="m2role" type="text" {...register('mempelai2Role')} placeholder="Putra dari" className={inputClass(false)} />
+          </div>
+
+          <div>
+            <label htmlFor="m2parent" className={labelClass}>Nama Orang Tua</label>
+            <input id="m2parent" type="text" {...register('mempelai2Parent')} placeholder="Bapak A & Ibu B" className={inputClass(false)} />
+          </div>
+
+          <div>
+            <label htmlFor="m2ig" className={labelClass}>Instagram</label>
+            <div className="flex items-center border border-dmc-163/20 bg-cream overflow-hidden">
+              <span className="px-2 text-accent-mid/60 text-sm">@</span>
+              <input id="m2ig" type="text" {...register('mempelai2Instagram')} placeholder="username" className="flex-1 px-2 py-2 text-sm text-accent-ink placeholder-accent-mid/50 focus:outline-none bg-transparent" />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* ── Shared couple photo ─────────────────────────────────────────── */}
+      <section aria-labelledby="couple-photo-heading" className="border border-dmc-163/15 bg-ivory p-5 space-y-4">
+        <h2 id="couple-photo-heading" className="font-serif text-base font-medium text-accent-ink">Foto Bersama</h2>
+        <p className="text-xs text-accent-mid">Digunakan sebagai foto hero/background undangan.</p>
+
+        <div className="flex flex-col sm:flex-row gap-5 items-start">
+          <div className="w-36 h-36 border border-dmc-163/20 overflow-hidden bg-cream flex items-center justify-center flex-shrink-0">
+            {couplePreview ? (
+              <Image src={couplePreview} alt="Foto pasangan" width={144} height={144} className="w-full h-full object-cover" unoptimized={couplePreview.startsWith('blob:')} />
+            ) : (
+              <svg className="h-10 w-10 text-accent-mid/30" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            )}
+          </div>
+          <div>
+            <input ref={coupleInputRef} id="couple-photo-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleCoupleChange} className="sr-only" aria-label="Pilih foto pasangan" />
+            <label htmlFor="couple-photo-input" className="cursor-pointer inline-flex items-center gap-2 border border-dmc-163/20 bg-cream px-4 py-2 text-sm text-accent-mid hover:bg-accent-light/30 transition-colors">
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
               </svg>
               Pilih Foto
             </label>
-
-            <p className="mt-2 text-xs text-gray-500">
-              Format: JPEG, PNG, atau WebP. Ukuran maksimal: 2 MB.
-            </p>
-
-            {photoFile && (
-              <p className="mt-1 text-xs text-gray-600">
-                File dipilih:{' '}
-                <span className="font-medium">{photoFile.name}</span>
-              </p>
-            )}
-
-            {/* Photo validation error — Requirement 3.4 */}
-            {photoError && (
-              <p
-                className="mt-2 text-xs text-red-600"
-                role="alert"
-                aria-live="polite"
-              >
-                {photoError}
-              </p>
-            )}
+            <p className="mt-2 text-xs text-accent-mid/60">JPEG, PNG, WebP. Maks 2MB.</p>
+            {coupleError && <p className="mt-1 text-xs text-red-500" role="alert">{coupleError}</p>}
           </div>
         </div>
       </section>
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Section: Social Media Links                                         */}
-      {/* ------------------------------------------------------------------ */}
-      <section aria-labelledby="social-media-heading">
-        <h2
-          id="social-media-heading"
-          className="text-lg font-semibold text-gray-900 mb-4"
-        >
-          Media Sosial{' '}
-          <span className="text-sm font-normal text-gray-400">(opsional)</span>
+      {/* ── Subtitle (legacy) ───────────────────────────────────────────── */}
+      <section className="border border-dmc-163/15 bg-ivory p-5 space-y-3">
+        <h2 className="font-serif text-base font-medium text-accent-ink">Subtitle Undangan</h2>
+        <p className="text-xs text-accent-mid">Teks singkat di bawah nama pasangan (opsional).</p>
+        <input
+          id="subtitle"
+          type="text"
+          {...register('subtitle')}
+          placeholder="Contoh: Sabtu, 01 Agustus 2026"
+          className={inputClass(false)}
+        />
+      </section>
+
+      {/* ── Social media ────────────────────────────────────────────────── */}
+      <section aria-labelledby="social-media-heading" className="border border-dmc-163/15 bg-ivory p-5 space-y-4">
+        <h2 id="social-media-heading" className="font-serif text-base font-medium text-accent-ink">
+          Media Sosial <span className="text-xs font-normal text-accent-mid">(opsional — tautan undangan)</span>
         </h2>
 
-        <div className="space-y-4">
-          {(
-            [
-              {
-                key: 'instagram' as const,
-                label: 'Instagram',
-                placeholder: 'https://instagram.com/username',
-                icon: (
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
-                  </svg>
-                ),
-              },
-              {
-                key: 'tiktok' as const,
-                label: 'TikTok',
-                placeholder: 'https://tiktok.com/@username',
-                icon: (
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z" />
-                  </svg>
-                ),
-              },
-              {
-                key: 'facebook' as const,
-                label: 'Facebook',
-                placeholder: 'https://facebook.com/username',
-                icon: (
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                  </svg>
-                ),
-              },
-              {
-                key: 'x' as const,
-                label: 'X (Twitter)',
-                placeholder: 'https://x.com/username',
-                icon: (
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                ),
-              },
-              {
-                key: 'youtube' as const,
-                label: 'YouTube',
-                placeholder: 'https://youtube.com/@channel',
-                icon: (
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-                  </svg>
-                ),
-              },
-            ] as const
-          ).map(({ key, label, placeholder, icon }) => {
-            const fieldError = errors.socialMedia?.[key]
-            const fieldId = `socialMedia-${key}`
-            const errorId = `${fieldId}-error`
-
-            return (
-              <div key={key}>
-                <label
-                  htmlFor={fieldId}
-                  className="block text-sm font-medium text-gray-700 mb-1"
-                >
-                  {label}
-                </label>
-                <div
-                  className={`flex items-center rounded-lg border overflow-hidden focus-within:ring-1 ${
-                    fieldError
-                      ? 'border-red-400 focus-within:border-red-500 focus-within:ring-red-500'
-                      : 'border-gray-300 focus-within:border-rose-500 focus-within:ring-rose-500'
-                  }`}
-                >
-                  <span className="flex-shrink-0 flex items-center justify-center w-10 h-10 bg-gray-50 border-r border-gray-300 text-gray-500">
-                    {icon}
-                  </span>
-                  <input
-                    id={fieldId}
-                    type="url"
-                    {...register(`socialMedia.${key}`)}
-                    placeholder={placeholder}
-                    aria-describedby={fieldError ? errorId : undefined}
-                    className="flex-1 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none bg-white"
-                  />
-                </div>
-                {fieldError && (
-                  <p
-                    id={errorId}
-                    className="mt-1.5 text-xs text-red-600"
-                    role="alert"
-                  >
-                    {fieldError.message}
-                  </p>
-                )}
-              </div>
-            )
-          })}
-        </div>
+        {([
+          { key: 'instagram' as const, label: 'Instagram', placeholder: 'https://instagram.com/username' },
+          { key: 'tiktok' as const, label: 'TikTok', placeholder: 'https://tiktok.com/@username' },
+          { key: 'facebook' as const, label: 'Facebook', placeholder: 'https://facebook.com/username' },
+          { key: 'x' as const, label: 'X (Twitter)', placeholder: 'https://x.com/username' },
+          { key: 'youtube' as const, label: 'YouTube', placeholder: 'https://youtube.com/@channel' },
+        ]).map(({ key, label, placeholder }) => (
+          <div key={key}>
+            <label htmlFor={`sm-${key}`} className={labelClass}>{label}</label>
+            <input
+              id={`sm-${key}`}
+              type="url"
+              {...register(`socialMedia.${key}`)}
+              placeholder={placeholder}
+              className={inputClass(!!errors.socialMedia?.[key])}
+            />
+            {errors.socialMedia?.[key] && (
+              <p className="mt-1 text-xs text-red-500" role="alert">{errors.socialMedia[key]?.message}</p>
+            )}
+          </div>
+        ))}
       </section>
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Save feedback & submit button                                       */}
-      {/* ------------------------------------------------------------------ */}
-
-      {/* Auto-save status indicator — Requirement 18.4 */}
-      {autoSaveStatus && (
-        <div
-          className={`flex items-center gap-2 text-sm ${
-            autoSaveStatus === 'saving'
-              ? 'text-gray-600'
-              : autoSaveStatus === 'saved'
-              ? 'text-green-600'
-              : 'text-red-600'
-          }`}
-          role="status"
-          aria-live="polite"
-        >
-          {autoSaveStatus === 'saving' && (
-            <>
-              <svg
-                className="h-4 w-4 animate-spin"
-                fill="none"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8v8H4z"
-                />
-              </svg>
-              <span>Menyimpan otomatis...</span>
-            </>
-          )}
-          {autoSaveStatus === 'saved' && (
-            <>
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M5 13l4 4L19 7"
-                />
-              </svg>
-              <span>Tersimpan otomatis</span>
-            </>
-          )}
-          {autoSaveStatus === 'error' && (
-            <>
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              <span>Gagal menyimpan otomatis</span>
-            </>
-          )}
-        </div>
+      {/* ── Feedback ────────────────────────────────────────────────────── */}
+      {autoSaveStatus === 'saving' && (
+        <p className="text-xs text-accent-mid" role="status">Menyimpan otomatis...</p>
       )}
-
-      {/* Auto-save error message — Requirement 18.3, 18.5, 20.5 */}
-      {autoSaveError && (
-        <div
-          className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800"
-          role="alert"
-          aria-live="assertive"
-        >
-          <div className="flex items-start gap-2">
-            <svg
-              className="h-5 w-5 flex-shrink-0 mt-0.5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-              />
-            </svg>
-            <div>
-              <p className="font-medium">Penyimpanan otomatis gagal</p>
-              <p className="mt-1">{autoSaveError}</p>
-              <p className="mt-1 text-xs">
-                Perubahan Anda masih tersimpan di form. Silakan klik tombol Simpan untuk mencoba lagi.
-              </p>
-            </div>
-          </div>
-        </div>
+      {autoSaveStatus === 'saved' && (
+        <p className="text-xs text-accent-dark" role="status">✓ Tersimpan otomatis</p>
       )}
-
-      {/* General save error — Requirement 18.3, 20.5 */}
       {saveError && (
-        <div
-          className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
-          role="alert"
-          aria-live="assertive"
-        >
-          {saveError}
-        </div>
+        <div className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{saveError}</div>
       )}
-
-      {/* Success message — Requirement 18.5 */}
       {saveSuccess && (
-        <div
-          className="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700"
-          role="status"
-          aria-live="polite"
-        >
+        <div className="border border-dmc-163/20 bg-accent-light px-4 py-3 text-sm text-accent-ink" role="status">
           Informasi pasangan berhasil disimpan.
         </div>
       )}
 
-      <div className="flex items-center justify-between">
-        {/* Auto-save status indicator (compact version for button row) */}
-        <div className="flex-1">
-          {autoSaveStatus === 'saving' && (
-            <div className="flex items-center gap-2 text-xs text-gray-500">
-              <svg
-                className="h-3 w-3 animate-spin"
-                fill="none"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8v8H4z"
-                />
-              </svg>
-              <span>Menyimpan...</span>
-            </div>
-          )}
-        </div>
-
+      <div className="flex justify-end pt-4 border-t border-dmc-163/15">
         <button
           type="submit"
-          disabled={isBusy || (!isDirty && !photoFile)}
-          className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          disabled={isBusy}
+          className="bg-accent-ink text-cream px-6 py-2.5 text-sm tracking-wide hover:bg-accent-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           aria-busy={isBusy}
         >
-          {/* Spinner — Requirement 18.4 */}
-          {isBusy && (
-            <svg
-              className="h-4 w-4 animate-spin"
-              fill="none"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-              />
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8v8H4z"
-              />
-            </svg>
-          )}
-          {isUploadingPhoto
-            ? 'Mengunggah foto...'
-            : isSubmitting
-            ? 'Menyimpan...'
-            : 'Simpan'}
+          {isBusy ? 'Menyimpan...' : 'Simpan'}
         </button>
       </div>
     </form>

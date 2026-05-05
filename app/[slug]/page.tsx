@@ -5,11 +5,13 @@ import type { Invitation, Event, Gallery, LoveStory, GlobalSettings, MusicConfig
 import type { ThemeConfig } from '@/lib/utils/theme'
 import { themeToCssVars } from '@/lib/utils/theme'
 import HeroSection from '@/components/microsite/HeroSection'
+import CoupleSection from '@/components/microsite/CoupleSection'
 import EventsSection from '@/components/microsite/EventsSection'
 import GallerySection from '@/components/microsite/GallerySection'
 import LoveStorySection from '@/components/microsite/LoveStorySection'
 import RSVPForm from '@/components/microsite/RSVPForm'
 import CommentsSection from '@/components/microsite/CommentsSection'
+import ThankYouSection from '@/components/microsite/ThankYouSection'
 import MusicPlayer from '@/components/microsite/MusicPlayer'
 
 // ---------------------------------------------------------------------------
@@ -105,6 +107,14 @@ export default async function MicrositePage({ params }: MicrositePageProps) {
     mempelai2Name: invitationRow.mempelai2_name,
     subtitle: invitationRow.subtitle,
     couplePhotoUrl: invitationRow.couple_photo_url,
+    mempelai1PhotoUrl: invitationRow.mempelai1_photo_url ?? null,
+    mempelai2PhotoUrl: invitationRow.mempelai2_photo_url ?? null,
+    mempelai1Parent: invitationRow.mempelai1_parent ?? null,
+    mempelai2Parent: invitationRow.mempelai2_parent ?? null,
+    mempelai1Instagram: invitationRow.mempelai1_instagram ?? null,
+    mempelai2Instagram: invitationRow.mempelai2_instagram ?? null,
+    mempelai1Role: invitationRow.mempelai1_role ?? 'Putri dari',
+    mempelai2Role: invitationRow.mempelai2_role ?? 'Putra dari',
     socialMedia: invitationRow.social_media ?? {},
     settings: invitationRow.settings as GlobalSettings,
     musicConfig: invitationRow.music_config as MusicConfig,
@@ -217,12 +227,44 @@ export default async function MicrositePage({ params }: MicrositePageProps) {
           fontFamily: `"${resolvedTheme.contentFont}", system-ui, sans-serif`,
         } as React.CSSProperties}
       >
-        <HeroSection invitation={invitation} theme={resolvedTheme} />
-        <EventsSection events={events} theme={resolvedTheme} />
-        <GallerySection galleries={galleries} theme={resolvedTheme} />
-        <LoveStorySection loveStories={loveStories} theme={resolvedTheme} settings={invitation.settings} />
-        <RSVPForm invitationId={invitation.id} theme={resolvedTheme} />
-        <CommentsSection invitation={invitation} theme={resolvedTheme} />
+        {/* Dynamic section ordering — use theme.sections if defined, else default order */}
+        {(() => {
+          const defaultSections: NonNullable<ThemeConfig['sections']> = [
+            'hero', 'couple', 'events', 'gallery', 'loveStory', 'rsvp', 'comments', 'thankYou',
+          ]
+          const sectionOrder = resolvedTheme.sections ?? defaultSections
+
+          return sectionOrder.map((section) => {
+            switch (section) {
+              case 'hero':
+                return <HeroSection key="hero" invitation={invitation} theme={resolvedTheme} />
+              case 'couple':
+                return resolvedTheme.showCouple !== false
+                  ? <CoupleSection key="couple" invitation={invitation} theme={resolvedTheme} />
+                  : null
+              case 'events':
+                return <EventsSection key="events" events={events} theme={resolvedTheme} />
+              case 'gallery':
+                return resolvedTheme.showGallery !== false
+                  ? <GallerySection key="gallery" galleries={galleries} theme={resolvedTheme} />
+                  : null
+              case 'loveStory':
+                return resolvedTheme.showLoveStory !== false
+                  ? <LoveStorySection key="loveStory" loveStories={loveStories} theme={resolvedTheme} settings={invitation.settings} />
+                  : null
+              case 'rsvp':
+                return <RSVPForm key="rsvp" invitationId={invitation.id} theme={resolvedTheme} />
+              case 'comments':
+                return <CommentsSection key="comments" invitation={invitation} theme={resolvedTheme} />
+              case 'thankYou':
+                return resolvedTheme.showThankYou !== false
+                  ? <ThankYouSection key="thankYou" invitation={invitation} theme={resolvedTheme} />
+                  : null
+              default:
+                return null
+            }
+          })
+        })()}
         <MusicPlayer musicConfig={invitation.musicConfig} />
       </main>
     </>

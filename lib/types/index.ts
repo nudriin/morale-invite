@@ -46,8 +46,25 @@ export interface Invitation {
   isPublished: boolean
   mempelai1Name: string
   mempelai2Name: string
+  /** @deprecated Use mempelai1Parent / mempelai2Parent instead */
   subtitle: string | null
   couplePhotoUrl: string | null
+  /** Individual photo for mempelai 1 */
+  mempelai1PhotoUrl: string | null
+  /** Individual photo for mempelai 2 */
+  mempelai2PhotoUrl: string | null
+  /** Parent info for mempelai 1, e.g. "Bapak X & Ibu Y" */
+  mempelai1Parent: string | null
+  /** Parent info for mempelai 2 */
+  mempelai2Parent: string | null
+  /** Instagram handle for mempelai 1 */
+  mempelai1Instagram: string | null
+  /** Instagram handle for mempelai 2 */
+  mempelai2Instagram: string | null
+  /** Role label for mempelai 1, e.g. "Putri dari" */
+  mempelai1Role: string
+  /** Role label for mempelai 2, e.g. "Putra dari" */
+  mempelai2Role: string
   socialMedia: SocialMedia
   settings: GlobalSettings
   musicConfig: MusicConfig

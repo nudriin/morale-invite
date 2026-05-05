@@ -1,17 +1,19 @@
 'use client'
 
 /**
- * GallerySection — Galeri screen.
- * Matches Stitch "Ethereal Union" design:
- *   - Section label + italic serif heading + fade-line
- *   - 2-col photo grid with subtle border, hover scale
- *   - YouTube embeds full-width with rounded corners
- *   - Lightbox overlay
+ * GallerySection — Galeri screen with multiple layout variants.
+ *
+ * Supported galleryLayout values (from ThemeConfig):
+ *   'grid-2'         — 2-column photo grid (default)
+ *   'grid-3'         — 3-column photo grid
+ *   'masonry'        — CSS masonry-style (alternating heights via aspect ratios)
+ *   'single-column'  — full-width stacked photos
+ *   'carousel'       — horizontal scroll strip
  *
  * Requirements: 5.1, 5.2, 5.6, 13.3, 13.5
  */
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import Image from 'next/image'
 import type { Gallery } from '@/lib/types'
 import type { ThemeConfig } from '@/lib/utils/theme'
@@ -20,6 +22,120 @@ interface GallerySectionProps {
   galleries: Gallery[]
   theme?: ThemeConfig
 }
+
+// ── Photo grid layouts ────────────────────────────────────────────────────
+
+interface PhotoGridProps {
+  photos: Gallery[]
+  layout: NonNullable<ThemeConfig['galleryLayout']>
+  outline: string
+  primary: string
+  onOpen: (url: string) => void
+}
+
+function PhotoGrid({ photos, layout, outline, primary, onOpen }: PhotoGridProps) {
+  if (layout === 'single-column') {
+    return (
+      <div className="space-y-3">
+        {photos.map((item) => (
+          <button
+            key={item.id}
+            className="relative w-full aspect-video overflow-hidden focus:outline-none focus:ring-2 group block"
+            style={{ borderRadius: '0.375rem', border: `1px solid ${outline}30`, outlineColor: primary }}
+            onClick={() => onOpen(item.mediaUrl!)}
+            aria-label="Perbesar foto"
+          >
+            <Image
+              src={item.mediaUrl!}
+              alt="Foto galeri"
+              fill
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  if (layout === 'masonry') {
+    // Simulate masonry by alternating aspect ratios: tall / wide / square
+    const aspects = ['aspect-[3/4]', 'aspect-video', 'aspect-square']
+    return (
+      <div className="columns-2 gap-2 space-y-2">
+        {photos.map((item, i) => (
+          <button
+            key={item.id}
+            className={`relative w-full overflow-hidden focus:outline-none focus:ring-2 group block break-inside-avoid mb-2 ${aspects[i % aspects.length]}`}
+            style={{ borderRadius: '0.375rem', border: `1px solid ${outline}30`, outlineColor: primary }}
+            onClick={() => onOpen(item.mediaUrl!)}
+            aria-label="Perbesar foto"
+          >
+            <Image
+              src={item.mediaUrl!}
+              alt="Foto galeri"
+              fill
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  if (layout === 'carousel') {
+    return (
+      <div
+        className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory"
+        style={{ scrollbarWidth: 'thin' }}
+        role="list"
+        aria-label="Galeri foto"
+      >
+        {photos.map((item) => (
+          <button
+            key={item.id}
+            className="relative flex-shrink-0 w-56 aspect-square overflow-hidden focus:outline-none focus:ring-2 group snap-start"
+            style={{ borderRadius: '0.375rem', border: `1px solid ${outline}30`, outlineColor: primary }}
+            onClick={() => onOpen(item.mediaUrl!)}
+            aria-label="Perbesar foto"
+            role="listitem"
+          >
+            <Image
+              src={item.mediaUrl!}
+              alt="Foto galeri"
+              fill
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  // grid-2 (default) or grid-3
+  const cols = layout === 'grid-3' ? 'grid-cols-3' : 'grid-cols-2'
+  return (
+    <div className={`grid ${cols} gap-2`}>
+      {photos.map((item) => (
+        <button
+          key={item.id}
+          className="relative aspect-square overflow-hidden focus:outline-none focus:ring-2 group"
+          style={{ borderRadius: '0.25rem', border: `1px solid ${outline}30`, outlineColor: primary }}
+          onClick={() => onOpen(item.mediaUrl!)}
+          aria-label="Perbesar foto"
+        >
+          <Image
+            src={item.mediaUrl!}
+            alt="Foto galeri"
+            fill
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// ── Main export ───────────────────────────────────────────────────────────
 
 export default function GallerySection({ galleries, theme = {} }: GallerySectionProps) {
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null)
@@ -34,10 +150,11 @@ export default function GallerySection({ galleries, theme = {} }: GallerySection
   const secondary = theme.secondaryColor        ?? '#735a35'
   const surface   = theme.surfaceColor          ?? '#fbf9f4'
   const container = theme.surfaceContainerColor ?? '#f0eee9'
-  const text      = theme.textColor             ?? '#1b1c19'
   const outline   = theme.outlineColor          ?? '#c7c7bb'
   const heading   = theme.headingFont           ?? 'Noto Serif'
   const body      = theme.contentFont           ?? 'Manrope'
+
+  const layout = theme.galleryLayout ?? 'grid-2'
 
   return (
     <section className="py-20 px-6" aria-label="Galeri foto dan video" style={{ backgroundColor: container }}>
@@ -54,26 +171,15 @@ export default function GallerySection({ galleries, theme = {} }: GallerySection
           <div className="mx-auto w-24 h-px" style={{ background: `linear-gradient(90deg, transparent, ${secondary}80, transparent)` }} aria-hidden="true" />
         </div>
 
-        {/* Photo grid */}
+        {/* Photo grid — layout variant */}
         {photos.length > 0 && (
-          <div className="grid grid-cols-2 gap-2">
-            {photos.map(item => (
-              <button
-                key={item.id}
-                className="relative aspect-square overflow-hidden focus:outline-none focus:ring-2 group"
-                style={{ borderRadius: '0.25rem', border: `1px solid ${outline}30`, outlineColor: primary }}
-                onClick={() => setLightboxUrl(item.mediaUrl!)}
-                aria-label="Perbesar foto"
-              >
-                <Image
-                  src={item.mediaUrl!}
-                  alt="Foto galeri"
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              </button>
-            ))}
-          </div>
+          <PhotoGrid
+            photos={photos}
+            layout={layout}
+            outline={outline}
+            primary={primary}
+            onOpen={setLightboxUrl}
+          />
         )}
 
         {/* YouTube videos */}

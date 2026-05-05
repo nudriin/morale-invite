@@ -17,7 +17,7 @@ export interface ThemeConfig {
   headingFont?: string
   contentFont?: string
   backgroundStyle?: string
-  heroStyle?: 'default' | 'split-photo' | 'arch-frame' | 'full-bleed-photo' | 'stitch-olive'
+  heroStyle?: 'default' | 'split-photo' | 'arch-frame' | 'full-bleed-photo' | 'stitch-olive' | 'wave-overlay'
   coupleNameStyle?: string
   dividerStyle?: string
   cardStyle?: 'flat' | 'bordered' | 'glass'
@@ -27,13 +27,23 @@ export interface ThemeConfig {
   overlayOpacity?: number
   borderRadius?: string
   sectionSpacing?: 'compact' | 'comfortable' | 'spacious'
+  /** Ordered list of section keys to render. Omit to use default order. */
+  sections?: Array<'hero' | 'couple' | 'events' | 'gallery' | 'loveStory' | 'rsvp' | 'comments' | 'thankYou'>
   showCountdown?: boolean
   showLoveStory?: boolean
   showGallery?: boolean
+  showCouple?: boolean
+  showThankYou?: boolean
   darkMode?: boolean
   goldAccents?: boolean
   archMotif?: boolean
   timelineStyle?: string
+  /** Timeline style for love story section */
+  loveStoryStyle?: 'alternating' | 'left-aligned' | 'centered-dots' | 'cards-only'
+  /** Gallery layout style */
+  galleryLayout?: 'grid-2' | 'grid-3' | 'masonry' | 'single-column' | 'carousel'
+  /** Wave overlay color (hex). Defaults to white. */
+  waveColor?: string
 }
 
 /**

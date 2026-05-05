@@ -17,6 +17,14 @@ interface InvitationRow {
   mempelai2_name: string
   subtitle: string | null
   couple_photo_url: string | null
+  mempelai1_photo_url: string | null
+  mempelai2_photo_url: string | null
+  mempelai1_parent: string | null
+  mempelai2_parent: string | null
+  mempelai1_instagram: string | null
+  mempelai2_instagram: string | null
+  mempelai1_role: string
+  mempelai2_role: string
   social_media: SocialMedia
   settings: GlobalSettings
   music_config: MusicConfig
@@ -347,6 +355,14 @@ export class InvitationService {
       mempelai2Name: row.mempelai2_name,
       subtitle: row.subtitle,
       couplePhotoUrl: row.couple_photo_url,
+      mempelai1PhotoUrl: row.mempelai1_photo_url ?? null,
+      mempelai2PhotoUrl: row.mempelai2_photo_url ?? null,
+      mempelai1Parent: row.mempelai1_parent ?? null,
+      mempelai2Parent: row.mempelai2_parent ?? null,
+      mempelai1Instagram: row.mempelai1_instagram ?? null,
+      mempelai2Instagram: row.mempelai2_instagram ?? null,
+      mempelai1Role: row.mempelai1_role ?? 'Putri dari',
+      mempelai2Role: row.mempelai2_role ?? 'Putra dari',
       socialMedia: (row.social_media as SocialMedia) ?? {},
       settings: row.settings as GlobalSettings,
       musicConfig: row.music_config as MusicConfig,
@@ -364,19 +380,27 @@ export class InvitationService {
   private toDbPayload(data: Partial<Invitation>): Record<string, unknown> {
     const payload: Record<string, unknown> = {}
 
-    if (data.slug !== undefined) payload.slug = data.slug
-    if (data.title !== undefined) payload.title = data.title
-    if (data.themeId !== undefined) payload.theme_id = data.themeId
-    if (data.isPublished !== undefined) payload.is_published = data.isPublished
-    if (data.mempelai1Name !== undefined) payload.mempelai1_name = data.mempelai1Name
-    if (data.mempelai2Name !== undefined) payload.mempelai2_name = data.mempelai2Name
-    if (data.subtitle !== undefined) payload.subtitle = data.subtitle
-    if (data.couplePhotoUrl !== undefined) payload.couple_photo_url = data.couplePhotoUrl
-    if (data.socialMedia !== undefined) payload.social_media = data.socialMedia
-    if (data.settings !== undefined) payload.settings = data.settings
-    if (data.musicConfig !== undefined) payload.music_config = data.musicConfig
-    if (data.commentsEnabled !== undefined) payload.comments_enabled = data.commentsEnabled
-    if (data.commentsPublic !== undefined) payload.comments_public = data.commentsPublic
+    if (data.slug !== undefined)             payload.slug = data.slug
+    if (data.title !== undefined)            payload.title = data.title
+    if (data.themeId !== undefined)          payload.theme_id = data.themeId
+    if (data.isPublished !== undefined)      payload.is_published = data.isPublished
+    if (data.mempelai1Name !== undefined)    payload.mempelai1_name = data.mempelai1Name
+    if (data.mempelai2Name !== undefined)    payload.mempelai2_name = data.mempelai2Name
+    if (data.subtitle !== undefined)         payload.subtitle = data.subtitle
+    if (data.couplePhotoUrl !== undefined)   payload.couple_photo_url = data.couplePhotoUrl
+    if (data.mempelai1PhotoUrl !== undefined) payload.mempelai1_photo_url = data.mempelai1PhotoUrl
+    if (data.mempelai2PhotoUrl !== undefined) payload.mempelai2_photo_url = data.mempelai2PhotoUrl
+    if (data.mempelai1Parent !== undefined)  payload.mempelai1_parent = data.mempelai1Parent
+    if (data.mempelai2Parent !== undefined)  payload.mempelai2_parent = data.mempelai2Parent
+    if (data.mempelai1Instagram !== undefined) payload.mempelai1_instagram = data.mempelai1Instagram
+    if (data.mempelai2Instagram !== undefined) payload.mempelai2_instagram = data.mempelai2Instagram
+    if (data.mempelai1Role !== undefined)    payload.mempelai1_role = data.mempelai1Role
+    if (data.mempelai2Role !== undefined)    payload.mempelai2_role = data.mempelai2Role
+    if (data.socialMedia !== undefined)      payload.social_media = data.socialMedia
+    if (data.settings !== undefined)         payload.settings = data.settings
+    if (data.musicConfig !== undefined)      payload.music_config = data.musicConfig
+    if (data.commentsEnabled !== undefined)  payload.comments_enabled = data.commentsEnabled
+    if (data.commentsPublic !== undefined)   payload.comments_public = data.commentsPublic
 
     return payload
   }

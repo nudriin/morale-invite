@@ -6,6 +6,7 @@
  *   - "arch-frame"       : photo in arch/oval frame, centered (Elegan-Grey)
  *   - "full-bleed-photo" : full-screen photo with text overlay (Elegan-Picture)
  *   - "stitch-olive"     : full-bleed hero + frosted greeting card (Olive Garden)
+ *   - "wave-overlay"     : photo top half, white wave slides up on scroll (Elliott style)
  *
  * Requirements: 3.1, 3.2, 9.2, 9.8, 12.4, 12.5, 13.3, 13.5
  */
@@ -23,6 +24,114 @@ export default function HeroSection({ invitation, theme = {} }: HeroSectionProps
   const { mempelai1Name, mempelai2Name, subtitle, settings, couplePhotoUrl } = invitation
   const coverImageUrl = settings.coverImageUrl || couplePhotoUrl
   const heroStyle = theme.heroStyle ?? 'default'
+
+  // ── Wave Overlay (Elliott style) ────────────────────────────────────────────
+  // Top half: full-bleed photo. Bottom: white wave SVG overlaps photo on scroll.
+  // "WEDDING OF" label sits at the wave boundary.
+  if (heroStyle === 'wave-overlay') {
+    const primary   = theme.primaryColor  ?? '#424b2e'
+    const surface   = theme.waveColor     ?? '#ffffff'
+    const heading   = theme.headingFont   ?? 'Noto Serif'
+    const body      = theme.contentFont   ?? 'Manrope'
+
+    return (
+      <section className="relative w-full" aria-label="Bagian utama undangan">
+        {/* Photo — top 60vh */}
+        <div className="relative w-full" style={{ height: '65vh', minHeight: 320 }}>
+          {coverImageUrl ? (
+            <Image
+              src={coverImageUrl}
+              alt={`Foto ${mempelai1Name} & ${mempelai2Name}`}
+              fill
+              className="object-cover object-top"
+              priority
+            />
+          ) : (
+            <div className="absolute inset-0" style={{ backgroundColor: '#d1d5db' }} />
+          )}
+          {/* Subtle dark gradient at bottom of photo */}
+          <div className="absolute inset-x-0 bottom-0 h-32" style={{ background: 'linear-gradient(to bottom, transparent, rgba(0,0,0,0.25))' }} aria-hidden="true" />
+
+          {/* "WEDDING OF" label — sits at the wave boundary */}
+          <div className="absolute bottom-6 left-0 right-0 flex justify-center z-10">
+            <p
+              className="text-xs tracking-[0.35em] uppercase text-white/90 drop-shadow"
+              style={{ fontFamily: `"${body}", sans-serif` }}
+            >
+              Wedding of
+            </p>
+          </div>
+        </div>
+
+        {/* Wave SVG — overlaps photo, slides up on scroll via sticky positioning */}
+        <div
+          className="relative -mt-12 z-10"
+          style={{ backgroundColor: surface }}
+        >
+          {/* Wave shape */}
+          <svg
+            viewBox="0 0 390 48"
+            preserveAspectRatio="none"
+            className="absolute -top-12 left-0 w-full"
+            style={{ height: 48, fill: surface }}
+            aria-hidden="true"
+          >
+            <path d="M0,48 C130,0 260,0 390,48 L390,48 L0,48 Z" />
+          </svg>
+
+          {/* Content below wave */}
+          <div className="pt-8 pb-16 px-6 text-center max-w-lg mx-auto space-y-6">
+            {/* "mempelai" ornament */}
+            <div className="flex flex-col items-center gap-2">
+              {/* Leaf circle ornament */}
+              <div className="relative w-16 h-16 flex items-center justify-center">
+                <svg viewBox="0 0 64 64" className="absolute inset-0 w-full h-full opacity-30" fill="none" aria-hidden="true">
+                  <circle cx="32" cy="32" r="30" stroke={primary} strokeWidth="1" />
+                  <path d="M20 20 Q32 8 44 20 Q32 32 20 20Z" fill={primary} opacity="0.4" />
+                  <path d="M20 44 Q32 56 44 44 Q32 32 20 44Z" fill={primary} opacity="0.4" />
+                </svg>
+                <span className="relative font-serif italic text-sm" style={{ color: primary }}>✦</span>
+              </div>
+              {/* "mempelai" script */}
+              <div className="flex items-center gap-3 w-full max-w-xs">
+                <div className="h-px flex-1" style={{ backgroundColor: primary, opacity: 0.3 }} />
+                <span className="font-serif italic text-2xl" style={{ color: primary, fontFamily: `"${heading}", Georgia, serif` }}>
+                  mempelai
+                </span>
+                <div className="h-px flex-1" style={{ backgroundColor: primary, opacity: 0.3 }} />
+              </div>
+            </div>
+
+            {/* Opening message / quote */}
+            {settings.openingMessage && (
+              <p
+                className="text-sm italic leading-relaxed max-w-sm mx-auto"
+                style={{ color: primary, fontFamily: `"${heading}", Georgia, serif` }}
+              >
+                {settings.openingMessage}
+              </p>
+            )}
+
+            {/* Couple names */}
+            <h1
+              className="text-4xl sm:text-5xl font-light leading-tight"
+              style={{ fontFamily: `"${heading}", Georgia, serif`, color: primary }}
+            >
+              <em className="italic">{mempelai1Name}</em>
+              <span className="block text-2xl my-1 not-italic opacity-60">&amp;</span>
+              <em className="italic">{mempelai2Name}</em>
+            </h1>
+
+            {subtitle && (
+              <p className="text-xs tracking-widest uppercase" style={{ color: theme.mutedColor ?? '#77786e', fontFamily: `"${body}", sans-serif` }}>
+                {subtitle}
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   // ── Stitch Olive (Olive Garden) ─────────────────────────────────────────────
   // Full-bleed photo, gradient overlay, frosted greeting card with arch top,

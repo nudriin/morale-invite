@@ -17,6 +17,7 @@ export const BUCKETS = {
   GALLERY_PHOTOS: 'gallery-photos',
   LOVE_STORY_PHOTOS: 'love-story-photos',
   COVER_IMAGES: 'cover-images',
+  MEMPELAI_PHOTOS: 'mempelai-photos',
 } as const
 
 export type StorageBucket = (typeof BUCKETS)[keyof typeof BUCKETS]

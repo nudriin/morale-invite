@@ -1,9 +1,11 @@
 /**
- * LoveStorySection — Profil Mempelai + Love Story screen.
- * Matches Stitch "Ethereal Union" design:
- *   - Romantic quote (customizable via invitation settings) with heart icon + fade-line divider
- *   - Vertical timeline with circular dots for love story entries
- *   - Noto Serif headings, Manrope body
+ * LoveStorySection — Kisah Cinta timeline with multiple style variants.
+ *
+ * Supported loveStoryStyle values (from ThemeConfig):
+ *   'alternating'    — default, entries alternate left/right (desktop)
+ *   'left-aligned'   — all entries on the right, dot on the left
+ *   'centered-dots'  — centered vertical line, content below each dot
+ *   'cards-only'     — no timeline line, just stacked cards
  *
  * Requirements: 8.2, 8.7, 13.3, 13.5
  */
@@ -26,6 +28,217 @@ function formatDate(dateStr: string): string {
   } catch { return dateStr }
 }
 
+// ── Shared card component ─────────────────────────────────────────────────
+
+interface StoryCardProps {
+  entry: LoveStory
+  primary: string
+  secondary: string
+  container: string
+  outline: string
+  muted: string
+  heading: string
+  body: string
+}
+
+function StoryCard({ entry, primary, secondary, container, outline, muted, heading, body }: StoryCardProps) {
+  return (
+    <div
+      className="p-5 border"
+      style={{
+        backgroundColor: container,
+        borderColor: `${outline}30`,
+        borderRadius: '0.5rem',
+      }}
+    >
+      {entry.photoUrl && (
+        <div className="relative w-full aspect-video overflow-hidden mb-4 rounded">
+          <Image src={entry.photoUrl} alt={entry.title} fill className="object-cover" />
+        </div>
+      )}
+      <time
+        dateTime={entry.storyDate}
+        className="text-xs tracking-widest uppercase"
+        style={{ color: secondary, fontFamily: `"${body}", sans-serif` }}
+      >
+        {formatDate(entry.storyDate)}
+      </time>
+      <h3
+        className="text-lg font-medium mt-1 mb-2"
+        style={{ fontFamily: `"${heading}", Georgia, serif`, color: primary }}
+      >
+        {entry.title}
+      </h3>
+      <p className="text-sm leading-relaxed" style={{ color: muted, fontFamily: `"${body}", sans-serif` }}>
+        {entry.description}
+      </p>
+    </div>
+  )
+}
+
+// ── Timeline dot ──────────────────────────────────────────────────────────
+
+function TimelineDot({ secondary, surface }: { secondary: string; surface: string }) {
+  return (
+    <div
+      className="w-3 h-3 rounded-full ring-4 flex-shrink-0"
+      style={{ backgroundColor: secondary, ringColor: surface }}
+      aria-hidden="true"
+    />
+  )
+}
+
+// ── Style: alternating (default) ──────────────────────────────────────────
+
+function AlternatingTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof useColors> }) {
+  const { primary, secondary, surface, container, outline, muted, heading, body } = colors
+  return (
+    <div className="relative">
+      <div
+        className="absolute left-1/2 top-0 bottom-0 w-px -translate-x-1/2"
+        style={{ backgroundColor: `${outline}40` }}
+        aria-hidden="true"
+      />
+      <div className="space-y-12">
+        {sorted.map((entry, index) => (
+          <article
+            key={entry.id}
+            className={`relative flex flex-col md:flex-row gap-6 ${index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'}`}
+          >
+            <div
+              className="absolute left-1/2 w-3 h-3 rounded-full -translate-x-1/2 mt-2 ring-4 z-10"
+              style={{ backgroundColor: secondary, outlineColor: surface }}
+              aria-hidden="true"
+            />
+            <div className={`ml-8 md:ml-0 md:w-1/2 ${index % 2 === 0 ? 'md:pr-10' : 'md:pl-10'}`}>
+              <StoryCard entry={entry} primary={primary} secondary={secondary} container={container} outline={outline} muted={muted} heading={heading} body={body} />
+            </div>
+            <div className="hidden md:block md:w-1/2" aria-hidden="true" />
+          </article>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// ── Style: left-aligned ───────────────────────────────────────────────────
+
+function LeftAlignedTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof useColors> }) {
+  const { primary, secondary, surface, container, outline, muted, heading, body } = colors
+  return (
+    <div className="relative pl-8">
+      {/* Vertical line on the left */}
+      <div
+        className="absolute left-3 top-0 bottom-0 w-px"
+        style={{ backgroundColor: `${outline}40` }}
+        aria-hidden="true"
+      />
+      <div className="space-y-10">
+        {sorted.map((entry) => (
+          <article key={entry.id} className="relative">
+            {/* Dot on the left */}
+            <div
+              className="absolute -left-5 top-5 w-3 h-3 rounded-full ring-4 z-10"
+              style={{ backgroundColor: secondary, outlineColor: surface }}
+              aria-hidden="true"
+            />
+            <StoryCard entry={entry} primary={primary} secondary={secondary} container={container} outline={outline} muted={muted} heading={heading} body={body} />
+          </article>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// ── Style: centered-dots ──────────────────────────────────────────────────
+
+function CenteredDotsTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof useColors> }) {
+  const { primary, secondary, surface, container, outline, muted, heading, body } = colors
+  return (
+    <div className="relative">
+      {/* Vertical line */}
+      <div
+        className="absolute left-1/2 top-0 bottom-0 w-px -translate-x-1/2"
+        style={{ backgroundColor: `${outline}40` }}
+        aria-hidden="true"
+      />
+      <div className="space-y-10">
+        {sorted.map((entry) => (
+          <article key={entry.id} className="relative flex flex-col items-center">
+            {/* Centered dot */}
+            <div
+              className="relative z-10 w-4 h-4 rounded-full ring-4 mb-4"
+              style={{ backgroundColor: secondary, outlineColor: surface }}
+              aria-hidden="true"
+            />
+            {/* Date label above card */}
+            <time
+              dateTime={entry.storyDate}
+              className="text-xs tracking-widest uppercase mb-2"
+              style={{ color: secondary, fontFamily: `"${body}", sans-serif` }}
+            >
+              {formatDate(entry.storyDate)}
+            </time>
+            {/* Card — full width, centered */}
+            <div
+              className="w-full max-w-md p-5 border"
+              style={{ backgroundColor: container, borderColor: `${outline}30`, borderRadius: '0.5rem' }}
+            >
+              {entry.photoUrl && (
+                <div className="relative w-full aspect-video overflow-hidden mb-4 rounded">
+                  <Image src={entry.photoUrl} alt={entry.title} fill className="object-cover" />
+                </div>
+              )}
+              <h3
+                className="text-lg font-medium mb-2"
+                style={{ fontFamily: `"${heading}", Georgia, serif`, color: primary }}
+              >
+                {entry.title}
+              </h3>
+              <p className="text-sm leading-relaxed" style={{ color: muted, fontFamily: `"${body}", sans-serif` }}>
+                {entry.description}
+              </p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// ── Style: cards-only ─────────────────────────────────────────────────────
+
+function CardsOnlyTimeline({ sorted, colors }: { sorted: LoveStory[]; colors: ReturnType<typeof useColors> }) {
+  const { primary, secondary, container, outline, muted, heading, body } = colors
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+      {sorted.map((entry) => (
+        <article key={entry.id}>
+          <StoryCard entry={entry} primary={primary} secondary={secondary} container={container} outline={outline} muted={muted} heading={heading} body={body} />
+        </article>
+      ))}
+    </div>
+  )
+}
+
+// ── Color extraction helper ───────────────────────────────────────────────
+
+function useColors(theme: ThemeConfig) {
+  return {
+    primary:   theme.primaryColor          ?? '#424b2e',
+    secondary: theme.secondaryColor        ?? '#735a35',
+    surface:   theme.surfaceColor          ?? '#fbf9f4',
+    container: theme.surfaceContainerColor ?? '#f0eee9',
+    text:      theme.textColor             ?? '#1b1c19',
+    muted:     theme.mutedColor            ?? '#77786e',
+    outline:   theme.outlineColor          ?? '#c7c7bb',
+    heading:   theme.headingFont           ?? 'Noto Serif',
+    body:      theme.contentFont           ?? 'Manrope',
+  }
+}
+
+// ── Main export ───────────────────────────────────────────────────────────
+
 export default function LoveStorySection({ loveStories, theme = {}, settings }: LoveStorySectionProps) {
   if (!loveStories || loveStories.length === 0) return null
 
@@ -34,19 +247,13 @@ export default function LoveStorySection({ loveStories, theme = {}, settings }: 
     return d !== 0 ? d : a.displayOrder - b.displayOrder
   })
 
-  const primary   = theme.primaryColor          ?? '#424b2e'
-  const secondary = theme.secondaryColor        ?? '#735a35'
-  const surface   = theme.surfaceColor          ?? '#fbf9f4'
-  const container = theme.surfaceContainerColor ?? '#f0eee9'
-  const text      = theme.textColor             ?? '#1b1c19'
-  const muted     = theme.mutedColor            ?? '#77786e'
-  const outline   = theme.outlineColor          ?? '#c7c7bb'
-  const heading   = theme.headingFont           ?? 'Noto Serif'
-  const body      = theme.contentFont           ?? 'Manrope'
+  const colors = useColors(theme)
+  const { primary, secondary, surface, muted, heading, body } = colors
 
-  // Use custom quote from settings, fallback to default
   const quoteText   = settings?.quote       ?? 'Dua jiwa namun satu pikiran, dua hati yang berdetak sebagai satu.'
   const quoteAuthor = settings?.quoteAuthor ?? 'Friedrich Halm'
+
+  const style = theme.loveStoryStyle ?? 'alternating'
 
   return (
     <section className="py-20 px-6" aria-label="Kisah cinta" style={{ backgroundColor: surface }}>
@@ -54,7 +261,6 @@ export default function LoveStorySection({ loveStories, theme = {}, settings }: 
 
         {/* Romantic quote */}
         <div className="flex flex-col items-center text-center space-y-4">
-          {/* Heart icon */}
           <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" style={{ color: primary }} aria-hidden="true">
             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
           </svg>
@@ -69,7 +275,7 @@ export default function LoveStorySection({ loveStories, theme = {}, settings }: 
           <div className="w-24 h-px" style={{ background: `linear-gradient(to right, transparent, ${muted}, transparent)` }} aria-hidden="true" />
         </div>
 
-        {/* Love story timeline */}
+        {/* Section header */}
         <div className="space-y-4">
           <div className="text-center space-y-2">
             <p className="text-xs tracking-[0.25em] uppercase" style={{ color: secondary, fontFamily: `"${body}", sans-serif` }}>
@@ -81,69 +287,24 @@ export default function LoveStorySection({ loveStories, theme = {}, settings }: 
             <div className="mx-auto w-24 h-px" style={{ background: `linear-gradient(90deg, transparent, ${secondary}80, transparent)` }} aria-hidden="true" />
           </div>
 
-          <div className="relative mt-8">
-            {/* Vertical line */}
-            <div
-              className="absolute left-1/2 top-0 bottom-0 w-px -translate-x-1/2"
-              style={{ backgroundColor: `${outline}40` }}
-              aria-hidden="true"
-            />
-
-            <div className="space-y-12">
-              {sorted.map((entry, index) => (
-                <article
-                  key={entry.id}
-                  className={`relative flex flex-col md:flex-row gap-6 ${index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'}`}
-                >
-                  {/* Timeline dot */}
-                  <div
-                    className="absolute left-1/2 w-3 h-3 rounded-full -translate-x-1/2 mt-2 ring-4 z-10"
-                    style={{ backgroundColor: secondary, outlineColor: surface }}
-                    aria-hidden="true"
-                  />
-
-                  {/* Content */}
-                  <div className={`ml-8 md:ml-0 md:w-1/2 ${index % 2 === 0 ? 'md:pr-10' : 'md:pl-10'}`}>
-                    <div
-                      className="p-5 border"
-                      style={{
-                        backgroundColor: container,
-                        borderColor: `${outline}30`,
-                        borderRadius: '0.5rem',
-                      }}
-                    >
-                      {entry.photoUrl && (
-                        <div className="relative w-full aspect-video overflow-hidden mb-4 rounded">
-                          <Image src={entry.photoUrl} alt={entry.title} fill className="object-cover" />
-                        </div>
-                      )}
-                      <time
-                        dateTime={entry.storyDate}
-                        className="text-xs tracking-widest uppercase"
-                        style={{ color: secondary, fontFamily: `"${body}", sans-serif` }}
-                      >
-                        {formatDate(entry.storyDate)}
-                      </time>
-                      <h3
-                        className="text-lg font-medium mt-1 mb-2"
-                        style={{ fontFamily: `"${heading}", Georgia, serif`, color: primary }}
-                      >
-                        {entry.title}
-                      </h3>
-                      <p className="text-sm leading-relaxed" style={{ color: muted, fontFamily: `"${body}", sans-serif` }}>
-                        {entry.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="hidden md:block md:w-1/2" aria-hidden="true" />
-                </article>
-              ))}
-            </div>
+          {/* Timeline — style variant */}
+          <div className="mt-8">
+            {style === 'left-aligned' && (
+              <LeftAlignedTimeline sorted={sorted} colors={colors} />
+            )}
+            {style === 'centered-dots' && (
+              <CenteredDotsTimeline sorted={sorted} colors={colors} />
+            )}
+            {style === 'cards-only' && (
+              <CardsOnlyTimeline sorted={sorted} colors={colors} />
+            )}
+            {(style === 'alternating' || !['left-aligned', 'centered-dots', 'cards-only'].includes(style)) && (
+              <AlternatingTimeline sorted={sorted} colors={colors} />
+            )}
           </div>
         </div>
 
-        {/* Decorative spa divider */}
+        {/* Decorative divider */}
         <div className="flex items-center justify-center gap-6" aria-hidden="true">
           <div className="flex-1 h-px" style={{ background: `linear-gradient(to right, transparent, ${muted}60)` }} />
           <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ color: `${muted}80` }}>
