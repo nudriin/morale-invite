@@ -62,6 +62,7 @@ export default async function GalleryPage({ params }: GalleryPageProps) {
           invitationId={invitationId}
           userId={user.id}
           initialGallery={initialGallery}
+          userPlan={user.user_metadata?.plan ?? 'free'}
         />
       </div>
     </div>

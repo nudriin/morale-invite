@@ -43,6 +43,7 @@ export default async function ThemePage({ params }: ThemePageProps) {
         <ThemeSelector
           invitationId={invitationId}
           initialThemeId={inv.theme_id ?? null}
+          userPlan={user.user_metadata?.plan ?? 'free'}
         />
       </div>
     </div>

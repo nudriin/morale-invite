@@ -7,6 +7,13 @@ import { extractYouTubeVideoId } from '@/lib/services/gallery.service'
 import type { Gallery } from '@/lib/types'
 
 // ---------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------
+
+const FREE_TIER_PHOTO_LIMIT = 2
+const FREE_TIER_VIDEO_LIMIT = 1
+
+// ---------------------------------------------------------------------------
 // Props
 // ---------------------------------------------------------------------------
 
@@ -14,6 +21,7 @@ interface GalleryManagerProps {
   invitationId: string
   userId: string
   initialGallery: Gallery[]
+  userPlan?: 'free' | 'premium'
 }
 
 // ---------------------------------------------------------------------------
@@ -36,6 +44,7 @@ export default function GalleryManager({
   invitationId,
   userId,
   initialGallery,
+  userPlan = 'free',
 }: GalleryManagerProps) {
   // -------------------------------------------------------------------------
   // State
@@ -64,6 +73,15 @@ export default function GalleryManager({
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // -------------------------------------------------------------------------
+  // Free tier limit helpers
+  // -------------------------------------------------------------------------
+
+  const photoCount = gallery.filter((g) => g.mediaType === 'photo').length
+  const videoCount = gallery.filter((g) => g.mediaType === 'video').length
+  const photoLimitReached = userPlan === 'free' && photoCount >= FREE_TIER_PHOTO_LIMIT
+  const videoLimitReached = userPlan === 'free' && videoCount >= FREE_TIER_VIDEO_LIMIT
+
+  // -------------------------------------------------------------------------
   // Photo upload
   // -------------------------------------------------------------------------
 
@@ -74,6 +92,21 @@ export default function GalleryManager({
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? [])
     if (files.length === 0) return
+
+    // Enforce free tier photo limit
+    if (userPlan === 'free') {
+      const currentPhotoCount = gallery.filter((g) => g.mediaType === 'photo').length
+      const remaining = FREE_TIER_PHOTO_LIMIT - currentPhotoCount
+      if (remaining <= 0) {
+        setUploadError(`Paket Gratis hanya mendukung maksimal ${FREE_TIER_PHOTO_LIMIT} foto. Upgrade ke Premium untuk mengunggah lebih banyak.`)
+        if (fileInputRef.current) fileInputRef.current.value = ''
+        return
+      }
+      if (files.length > remaining) {
+        setUploadError(`Anda hanya dapat mengunggah ${remaining} foto lagi (batas paket Gratis: ${FREE_TIER_PHOTO_LIMIT} foto). File yang melebihi batas diabaikan.`)
+        files.splice(remaining)
+      }
+    }
 
     setIsUploading(true)
     setUploadError(null)
@@ -124,6 +157,15 @@ export default function GalleryManager({
    */
   async function handleAddYouTube() {
     setYoutubeError(null)
+
+    // Enforce free tier video limit
+    if (userPlan === 'free') {
+      const currentVideoCount = gallery.filter((g) => g.mediaType === 'video').length
+      if (currentVideoCount >= FREE_TIER_VIDEO_LIMIT) {
+        setYoutubeError(`Paket Gratis hanya mendukung ${FREE_TIER_VIDEO_LIMIT} video YouTube. Upgrade ke Premium untuk menambahkan lebih banyak.`)
+        return
+      }
+    }
 
     const videoId = extractYouTubeVideoId(youtubeInput)
     if (!videoId) {
@@ -278,17 +320,29 @@ export default function GalleryManager({
 
       {/* Photo upload section — Requirements 5.1, 5.2 */}
       <div className="rounded-lg border border-gray-200 bg-white p-5">
-        <h3 className="text-sm font-medium text-gray-900 mb-3">Unggah Foto</h3>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-sm font-medium text-gray-900">Unggah Foto</h3>
+          {userPlan === 'free' && (
+            <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+              photoLimitReached
+                ? 'bg-red-100 text-red-700'
+                : 'bg-gray-100 text-gray-600'
+            }`}>
+              {photoCount}/{FREE_TIER_PHOTO_LIMIT} foto
+            </span>
+          )}
+        </div>
         <p className="text-xs text-gray-500 mb-4">
           Format yang didukung: JPEG, PNG, WebP. Maksimal 2MB per foto.
+          {userPlan === 'free' && ` Paket Gratis: maks. ${FREE_TIER_PHOTO_LIMIT} foto.`}
         </p>
 
         <label
           htmlFor="gallery-upload"
-          className={`flex flex-col items-center justify-center w-full h-32 rounded-lg border-2 border-dashed cursor-pointer transition-colors ${
-            isUploading
+          className={`flex flex-col items-center justify-center w-full h-32 rounded-lg border-2 border-dashed transition-colors ${
+            isUploading || photoLimitReached
               ? 'border-gray-200 bg-gray-50 cursor-not-allowed'
-              : 'border-gray-300 bg-gray-50 hover:bg-gray-100 hover:border-rose-400'
+              : 'border-gray-300 bg-gray-50 hover:bg-gray-100 hover:border-rose-400 cursor-pointer'
           }`}
         >
           {isUploading ? (
@@ -298,6 +352,14 @@ export default function GalleryManager({
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
               </svg>
               <span className="text-sm">Mengunggah...</span>
+            </div>
+          ) : photoLimitReached ? (
+            <div className="flex flex-col items-center gap-1 text-gray-400">
+              <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span className="text-sm">Batas foto tercapai</span>
+              <span className="text-xs">Upgrade ke Premium untuk lebih banyak foto</span>
             </div>
           ) : (
             <>
@@ -314,7 +376,7 @@ export default function GalleryManager({
             type="file"
             accept="image/jpeg,image/png,image/webp"
             multiple
-            disabled={isUploading}
+            disabled={isUploading || photoLimitReached}
             onChange={handleFileChange}
             className="sr-only"
             aria-label="Pilih foto untuk diunggah"
@@ -335,9 +397,21 @@ export default function GalleryManager({
 
       {/* YouTube video section — Requirements 5.3, 5.4 */}
       <div className="rounded-lg border border-gray-200 bg-white p-5">
-        <h3 className="text-sm font-medium text-gray-900 mb-3">Tambah Video YouTube</h3>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-sm font-medium text-gray-900">Tambah Video YouTube</h3>
+          {userPlan === 'free' && (
+            <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+              videoLimitReached
+                ? 'bg-red-100 text-red-700'
+                : 'bg-gray-100 text-gray-600'
+            }`}>
+              {videoCount}/{FREE_TIER_VIDEO_LIMIT} video
+            </span>
+          )}
+        </div>
         <p className="text-xs text-gray-500 mb-4">
           Masukkan URL YouTube atau video ID (contoh: https://youtu.be/dQw4w9WgXcQ).
+          {userPlan === 'free' && ` Paket Gratis: maks. ${FREE_TIER_VIDEO_LIMIT} video.`}
         </p>
 
         <div className="flex gap-3">
@@ -351,7 +425,7 @@ export default function GalleryManager({
             placeholder="https://www.youtube.com/watch?v=..."
             aria-label="URL YouTube"
             aria-describedby={youtubeError ? 'youtube-error' : undefined}
-            disabled={isAddingVideo}
+            disabled={isAddingVideo || videoLimitReached}
             className={`flex-1 rounded-lg border px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-1 disabled:opacity-50 ${
               youtubeError
                 ? 'border-red-400 focus:border-red-500 focus:ring-red-500'
@@ -361,7 +435,7 @@ export default function GalleryManager({
           <button
             type="button"
             onClick={handleAddYouTube}
-            disabled={isAddingVideo || !youtubeInput.trim()}
+            disabled={isAddingVideo || !youtubeInput.trim() || videoLimitReached}
             className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isAddingVideo ? (
@@ -377,6 +451,12 @@ export default function GalleryManager({
             )}
           </button>
         </div>
+
+        {videoLimitReached && (
+          <p className="mt-2 text-sm text-amber-600">
+            Batas video tercapai. Upgrade ke Premium untuk menambahkan lebih banyak video.
+          </p>
+        )}
 
         {youtubeError && (
           <p id="youtube-error" className="mt-2 text-sm text-red-600" role="alert">

@@ -12,6 +12,7 @@ import type { Theme } from '@/lib/types'
 interface ThemeSelectorProps {
   invitationId: string
   initialThemeId: string | null
+  userPlan?: 'free' | 'premium'
 }
 
 // ---------------------------------------------------------------------------
@@ -34,6 +35,7 @@ interface ThemeSelectorProps {
 export default function ThemeSelector({
   invitationId,
   initialThemeId,
+  userPlan = 'free',
 }: ThemeSelectorProps) {
   // -------------------------------------------------------------------------
   // State
@@ -79,6 +81,13 @@ export default function ThemeSelector({
   async function handleApplyTheme() {
     if (!selectedThemeId) return
 
+    // Free users can only apply free themes
+    const selectedTheme = themes.find((t) => t.id === selectedThemeId)
+    if (userPlan === 'free' && selectedTheme && !selectedTheme.isFree) {
+      setApplyError('Tema ini hanya tersedia untuk pengguna Premium.')
+      return
+    }
+
     setApplyError(null)
     setApplySuccess(false)
     setIsApplying(true)
@@ -108,6 +117,13 @@ export default function ThemeSelector({
 
   return (
     <div className="space-y-6">
+      {/* Free tier notice */}
+      {userPlan === 'free' && (
+        <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
+          <span className="font-medium">Paket Gratis:</span> Anda hanya dapat menggunakan 1 tema gratis. Upgrade ke Premium untuk mengakses semua tema.
+        </div>
+      )}
+
       {/* Currently applied theme */}
       {appliedTheme && (
         <div className="rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800">
@@ -166,6 +182,8 @@ export default function ThemeSelector({
           {themes.map((theme) => {
             const isSelected = selectedThemeId === theme.id
             const isApplied = appliedThemeId === theme.id
+            // Free users can only select free themes
+            const isLocked = userPlan === 'free' && !theme.isFree
 
             return (
               <div
@@ -174,11 +192,14 @@ export default function ThemeSelector({
               >
                 <button
                   type="button"
-                  onClick={() => setSelectedThemeId(theme.id)}
+                  onClick={() => !isLocked && setSelectedThemeId(theme.id)}
                   aria-pressed={isSelected}
-                  aria-label={`Pilih tema ${theme.name}${theme.isFree ? ' (Gratis)' : ''}`}
+                  aria-label={`Pilih tema ${theme.name}${theme.isFree ? ' (Gratis)' : ''}${isLocked ? ' — Khusus Premium' : ''}`}
+                  disabled={isLocked}
                   className={`w-full text-left rounded-xl border-2 overflow-hidden transition-all focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 ${
-                    isSelected
+                    isLocked
+                      ? 'border-gray-200 opacity-60 cursor-not-allowed'
+                      : isSelected
                       ? 'border-rose-500 shadow-md'
                       : 'border-gray-200 hover:border-gray-300 hover:shadow-sm'
                   }`}
@@ -216,6 +237,18 @@ export default function ThemeSelector({
                       <span className="absolute top-2 right-2 inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
                         Gratis
                       </span>
+                    )}
+
+                    {/* Premium lock badge */}
+                    {isLocked && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-30">
+                        <div className="flex flex-col items-center gap-1">
+                          <svg className="h-8 w-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                          </svg>
+                          <span className="text-xs font-semibold text-white">Premium</span>
+                        </div>
+                      </div>
                     )}
 
                     {/* Applied indicator */}
