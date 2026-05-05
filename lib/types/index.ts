@@ -27,6 +27,8 @@ export interface GlobalSettings {
   openingMessage: string
   closingMessage: string
   whatsappTemplate: string
+  quote?: string
+  quoteAuthor?: string
 }
 
 export interface MusicConfig {

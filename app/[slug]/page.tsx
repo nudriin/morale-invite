@@ -220,7 +220,7 @@ export default async function MicrositePage({ params }: MicrositePageProps) {
         <HeroSection invitation={invitation} theme={resolvedTheme} />
         <EventsSection events={events} theme={resolvedTheme} />
         <GallerySection galleries={galleries} theme={resolvedTheme} />
-        <LoveStorySection loveStories={loveStories} theme={resolvedTheme} />
+        <LoveStorySection loveStories={loveStories} theme={resolvedTheme} settings={invitation.settings} />
         <RSVPForm invitationId={invitation.id} theme={resolvedTheme} />
         <CommentsSection invitation={invitation} theme={resolvedTheme} />
         <MusicPlayer musicConfig={invitation.musicConfig} />

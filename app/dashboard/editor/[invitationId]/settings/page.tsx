@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import GlobalSettingsForm from '@/components/forms/GlobalSettingsForm'
 import MusicConfigForm from '@/components/forms/MusicConfigForm'
 import CommentsSettingsForm from '@/components/forms/CommentsSettingsForm'
+import QuoteSettingsForm from '@/components/forms/QuoteSettingsForm'
 import type { Invitation, GlobalSettings, MusicConfig, SocialMedia } from '@/lib/types'
 
 interface SettingsPageProps {
@@ -103,6 +104,23 @@ export default async function SettingsPage({ params }: SettingsPageProps) {
             invitationId={invitationId}
             initialCommentsEnabled={invitation.commentsEnabled}
             initialCommentsPublic={invitation.commentsPublic}
+          />
+        </div>
+      </div>
+
+      {/* Quote Settings */}
+      <div>
+        <div className="mb-4">
+          <h2 className="text-lg font-semibold text-gray-900">Quote Romantis</h2>
+          <p className="mt-1 text-sm text-gray-500">
+            Pilih atau tulis quote yang ditampilkan di bagian Kisah Cinta undangan Anda.
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-white shadow-sm border border-gray-100 p-6 sm:p-8">
+          <QuoteSettingsForm
+            invitationId={invitationId}
+            initialSettings={invitation.settings}
           />
         </div>
       </div>

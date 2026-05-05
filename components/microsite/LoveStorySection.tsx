@@ -1,8 +1,7 @@
 /**
  * LoveStorySection — Profil Mempelai + Love Story screen.
  * Matches Stitch "Ethereal Union" design:
- *   - Romantic quote with heart icon + fade-line divider
- *   - Arch-top portrait frames for bride & groom (side by side on md+)
+ *   - Romantic quote (customizable via invitation settings) with heart icon + fade-line divider
  *   - Vertical timeline with circular dots for love story entries
  *   - Noto Serif headings, Manrope body
  *
@@ -10,12 +9,13 @@
  */
 
 import Image from 'next/image'
-import type { LoveStory } from '@/lib/types'
+import type { LoveStory, GlobalSettings } from '@/lib/types'
 import type { ThemeConfig } from '@/lib/utils/theme'
 
 interface LoveStorySectionProps {
   loveStories: LoveStory[]
   theme?: ThemeConfig
+  settings?: GlobalSettings
 }
 
 function formatDate(dateStr: string): string {
@@ -26,7 +26,7 @@ function formatDate(dateStr: string): string {
   } catch { return dateStr }
 }
 
-export default function LoveStorySection({ loveStories, theme = {} }: LoveStorySectionProps) {
+export default function LoveStorySection({ loveStories, theme = {}, settings }: LoveStorySectionProps) {
   if (!loveStories || loveStories.length === 0) return null
 
   const sorted = [...loveStories].sort((a, b) => {
@@ -44,6 +44,10 @@ export default function LoveStorySection({ loveStories, theme = {} }: LoveStoryS
   const heading   = theme.headingFont           ?? 'Noto Serif'
   const body      = theme.contentFont           ?? 'Manrope'
 
+  // Use custom quote from settings, fallback to default
+  const quoteText   = settings?.quote       ?? 'Dua jiwa namun satu pikiran, dua hati yang berdetak sebagai satu.'
+  const quoteAuthor = settings?.quoteAuthor ?? 'Friedrich Halm'
+
   return (
     <section className="py-20 px-6" aria-label="Kisah cinta" style={{ backgroundColor: surface }}>
       <div className="max-w-2xl mx-auto space-y-16">
@@ -55,11 +59,13 @@ export default function LoveStorySection({ loveStories, theme = {} }: LoveStoryS
             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
           </svg>
           <p className="text-xl font-light italic max-w-sm leading-relaxed" style={{ fontFamily: `"${heading}", Georgia, serif`, color: primary }}>
-            &ldquo;Dua jiwa namun satu pikiran, dua hati yang berdetak sebagai satu.&rdquo;
+            &ldquo;{quoteText}&rdquo;
           </p>
-          <p className="text-xs tracking-[0.2em] uppercase" style={{ color: muted, fontFamily: `"${body}", sans-serif` }}>
-            — Friedrich Halm
-          </p>
+          {quoteAuthor && (
+            <p className="text-xs tracking-[0.2em] uppercase" style={{ color: muted, fontFamily: `"${body}", sans-serif` }}>
+              — {quoteAuthor}
+            </p>
+          )}
           <div className="w-24 h-px" style={{ background: `linear-gradient(to right, transparent, ${muted}, transparent)` }} aria-hidden="true" />
         </div>
 
